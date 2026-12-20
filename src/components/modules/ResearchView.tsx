@@ -22,7 +22,7 @@ import {
   resolveNotebookState,
 } from '../../services/geminiNotebook';
 import { usePlayStore } from '../../store/usePlayStore';
-import type { PlayNotebookState, ResearchItem } from '../../types/play';
+import type { ExternalNotebookLink, PlayNotebookState, ResearchItem } from '../../types/play';
 import { buildPlainNoteDocxBlob, buildResearchBundleDocxBlob } from '../../utils/exporters';
 
 export function ResearchView() {
@@ -50,6 +50,8 @@ export function ResearchView() {
   const [syncingBundle, setSyncingBundle] = useState(false);
   const [savingMsgId, setSavingMsgId] = useState<string | null>(null);
   const [lastGDoc, setLastGDoc] = useState<{ name: string; url: string } | null>(null);
+  const [nbTitle, setNbTitle] = useState('');
+  const [nbUrl, setNbUrl] = useState('');
 
   if (!play) return null;
 
@@ -429,28 +431,124 @@ export function ResearchView() {
           </div>
         </div>
 
-        {/* External Official Gemini Notebook (notebooklm.google.com) Bridge */}
+        {/* External Official Gemini Notebooks (notebooklm.google.com) Bridge */}
         <div className="space-y-2 border-t border-[var(--border-subtle)] bg-[var(--bg-panel)] p-3 text-xs">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold tracking-wider text-[var(--text-muted)] uppercase">
-              Pont Gemini Notebook extern
+              Quaderns NotebookLM
             </span>
             <a
-              href={notebook.externalNotebookUrl.trim() || 'https://notebooklm.google.com/'}
+              href="https://notebooklm.google.com/"
               target="_blank"
               rel="noreferrer"
               className="flex items-center gap-1 text-[11px] font-semibold text-[var(--accent)] hover:underline"
             >
-              Obrir Notebook <ExternalLink className="h-3 w-3" />
+              Obrir NotebookLM <ExternalLink className="h-3 w-3" />
             </a>
           </div>
-          <input
-            type="url"
-            value={notebook.externalNotebookUrl}
-            onChange={(e) => updateNotebook({ externalNotebookUrl: e.target.value })}
-            placeholder="Enganxa URL del teu quadern (notebooklm.google.com/...)"
-            className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-2.5 py-1.5 text-[11px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
-          />
+
+          {(() => {
+            const linkedNotebooks: ExternalNotebookLink[] =
+              notebook.externalNotebooks && notebook.externalNotebooks.length > 0
+                ? notebook.externalNotebooks
+                : notebook.externalNotebookUrl.trim()
+                  ? [
+                      {
+                        id: 'legacy-nb',
+                        title: 'Quadern principal',
+                        url: notebook.externalNotebookUrl.trim(),
+                      },
+                    ]
+                  : [];
+
+            const handleAddNotebook = (e: React.FormEvent) => {
+              e.preventDefault();
+              const cleanUrl = nbUrl.trim();
+              if (!cleanUrl) return;
+              const normalizedUrl = /^https?:\/\//i.test(cleanUrl) ? cleanUrl : `https://${cleanUrl}`;
+              const next: ExternalNotebookLink[] = [
+                ...linkedNotebooks,
+                {
+                  id: crypto.randomUUID(),
+                  title: nbTitle.trim() || `Quadern ${linkedNotebooks.length + 1}`,
+                  url: normalizedUrl,
+                },
+              ];
+              updateNotebook({ externalNotebooks: next, externalNotebookUrl: next[0]?.url || '' });
+              setNbTitle('');
+              setNbUrl('');
+              showToast('Quadern de NotebookLM adjuntat!');
+            };
+
+            const handleRemoveNotebook = (id: string) => {
+              const next = linkedNotebooks.filter((item) => item.id !== id);
+              updateNotebook({ externalNotebooks: next, externalNotebookUrl: next[0]?.url || '' });
+            };
+
+            return (
+              <>
+                {linkedNotebooks.length > 0 && (
+                  <ul className="space-y-1.5">
+                    {linkedNotebooks.map((nb) => (
+                      <li
+                        key={nb.id}
+                        className="flex items-center justify-between gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-app)] px-2.5 py-1.5"
+                      >
+                        <a
+                          href={nb.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          title={nb.url}
+                          className="flex min-w-0 flex-1 items-center gap-1.5 text-[11px] font-medium text-[var(--text-primary)] hover:text-[var(--accent)]"
+                        >
+                          <BookOpen className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
+                          <span className="truncate">{nb.title}</span>
+                          <ExternalLink className="h-3 w-3 shrink-0 opacity-60" />
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveNotebook(nb.id)}
+                          title="Treure enllaç del quadern"
+                          className="shrink-0 rounded p-0.5 text-[var(--text-muted)] hover:text-rose-400"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                <form onSubmit={handleAddNotebook} className="space-y-1.5">
+                  <input
+                    type="text"
+                    value={nbTitle}
+                    onChange={(e) => setNbTitle(e.target.value)}
+                    placeholder="Nom (ex. Context històric)"
+                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-2.5 py-1 text-[11px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+                  />
+                  <div className="flex gap-1.5">
+                    <input
+                      type="text"
+                      value={nbUrl}
+                      onChange={(e) => setNbUrl(e.target.value)}
+                      placeholder="URL notebooklm.google.com/..."
+                      className="min-w-0 flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-2.5 py-1 text-[11px] text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+                    />
+                    <button
+                      type="submit"
+                      disabled={!nbUrl.trim()}
+                      title="Adjuntar quadern"
+                      className="flex shrink-0 items-center gap-1 rounded-lg bg-[var(--accent)] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-45"
+                    >
+                      <Plus className="h-3 w-3" />
+                      Adjuntar
+                    </button>
+                  </div>
+                </form>
+              </>
+            );
+          })()}
+
           <button
             type="button"
             disabled={syncingBundle}

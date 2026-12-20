@@ -178,8 +178,15 @@ export interface NotebookMessage {
   usedSourcesCount?: number;
 }
 
+export interface ExternalNotebookLink {
+  id: string;
+  title: string;
+  url: string;
+}
+
 export interface PlayNotebookState {
   externalNotebookUrl: string;
+  externalNotebooks?: ExternalNotebookLink[];
   includeManuscript: boolean;
   includeDossierAndChars: boolean;
   selectedResearchIds: string[];
