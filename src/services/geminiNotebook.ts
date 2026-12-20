@@ -117,7 +117,7 @@ export async function askGeminiNotebook(options: {
   const apiKey = options.settings.geminiApiKey.trim();
   if (!apiKey) {
     throw new Error(
-      'Cal configurar la teva clau API de Gemini a Configuració (⚙) → Motor de traducció / Gemini per utilitzar el Quadern d’Investigació.'
+      'Cal configurar la teva clau API de Gemini a Configuració (⚙) → Motor de traducció / Gemini per utilitzar el quadern d’investigació.'
     );
   }
 
@@ -158,7 +158,7 @@ export async function askGeminiNotebook(options: {
   }
 
   if (sourceIndex === 0) {
-    throw new Error('Selecciona almenys una font (Manuscrit, Fitxa o un document d’Investigació) a la columna esquerra.');
+    throw new Error('Selecciona almenys una font (manuscrit, fitxa o un document d’investigació) a la columna esquerra.');
   }
 
   const systemInstruction = `Ets el Quadern d'Investigació Dramatúrgica (estil NotebookLM) integrat dins de "Taula de dramaturg".

@@ -64,7 +64,7 @@ export function CharactersView() {
         {/* Header & Subtabs */}
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-xl font-bold text-[var(--text-primary)]">Dramatis Personae i Repartiment</h2>
+            <h2 className="text-xl font-bold text-[var(--text-primary)]">Dramatis personae i repartiment</h2>
             <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
               {play.characters.length} personatges registrats · Mínim d’intèrprets recomanat:{' '}
               <strong className="text-[var(--accent)]">{casting?.minActors ?? 0}</strong> (amb marge de {costumeBuffer} escena per canvi de vestuari).

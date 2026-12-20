@@ -29,7 +29,7 @@ const MODULE_TABS: Array<{ id: ActiveModule; label: string }> = [
   { id: 'personatges', label: 'Personatges' },
   { id: 'notes', label: 'Notes' },
   { id: 'investigacio', label: 'Investigació' },
-  { id: 'fitxa', label: 'Portada i Fitxa' },
+  { id: 'fitxa', label: 'Portada i fitxa' },
   { id: 'esborranys', label: 'Esborranys' },
 ];
 
@@ -165,7 +165,7 @@ export function TopBar({ onOpenLibrary, onOpenExport, onOpenSettings }: TopBarPr
         <button
           type="button"
           onClick={onOpenExport}
-          title="Exportar (PDF, Word, Fountain, Sobretítols, Còpia de seguretat)"
+          title="Exportar (PDF, Word, Fountain, sobretítols, còpia de seguretat)"
           className="rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-panel-hover)] hover:text-[var(--text-primary)]"
         >
           <Download className="h-4 w-4" />
@@ -174,7 +174,7 @@ export function TopBar({ onOpenLibrary, onOpenExport, onOpenSettings }: TopBarPr
         <button
           type="button"
           onClick={onOpenSettings}
-          title="Configuració, Google Drive i Traducció"
+          title="Configuració, Google Drive i traducció"
           className="rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-panel-hover)] hover:text-[var(--text-primary)]"
         >
           <Settings className="h-4 w-4" />

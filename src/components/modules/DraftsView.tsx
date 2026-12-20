@@ -74,7 +74,7 @@ export function DraftsView() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="text-xl font-bold text-[var(--text-primary)]">
-              Esborranys, Còpies i Fases de Reescriptura
+              Esborranys, còpies i fases de reescriptura
             </h2>
             <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
               Fixa fites immutables de cada fase de reescriptura, compara canvis línia a línia o crea còpies independents de l’obra.

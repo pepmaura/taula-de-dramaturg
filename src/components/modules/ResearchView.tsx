@@ -194,7 +194,7 @@ export function ResearchView() {
   const handleSaveMessageToGDocs = async (msgId: string, contentText: string) => {
     setSavingMsgId(msgId);
     try {
-      const blob = await buildPlainNoteDocxBlob(play, `Quadern d’Investigació — ${play.title}`, contentText);
+      const blob = await buildPlainNoteDocxBlob(play, `Quadern d’investigació — ${play.title}`, contentText);
       const res = await saveToGoogleDocs(`Quadern Gemini — ${play.title}`, blob);
       if (res) setLastGDoc(res);
     } finally {
@@ -211,7 +211,7 @@ export function ResearchView() {
         <div className="border-b border-[var(--border-subtle)] p-4">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-bold text-[var(--text-primary)]">Fonts d’Investigació</h2>
+              <h2 className="text-sm font-bold text-[var(--text-primary)]">Fonts d’investigació</h2>
               <p className="text-[11px] text-[var(--text-muted)]">
                 Marca les fonts actives per al Quadern Gemini ({totalActiveSources} seleccionades).
               </p>
@@ -321,7 +321,7 @@ export function ResearchView() {
               />
               <FileText className="h-3.5 w-3.5 text-[var(--accent)]" />
               <span className="font-medium text-[var(--text-primary)]">
-                Fitxa i Personatges ({play.characters.length})
+                Fitxa i personatges ({play.characters.length})
               </span>
             </label>
           </div>
@@ -472,14 +472,14 @@ export function ResearchView() {
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-[var(--accent)]" />
                 <h2 className="text-base font-bold text-[var(--text-primary)]">
-                  Quadern d’Investigació Gemini
+                  Quadern d’investigació Gemini
                 </h2>
                 <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent)]">
                   {totalActiveSources} {totalActiveSources === 1 ? 'font activa' : 'fonts actives'}
                 </span>
               </div>
               <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                Consulta les teves fonts (PDFs, imatges, cites, Fitxa i Manuscrit) amb respostes fonamentades i citades.
+                Consulta les teves fonts (PDF, imatges, cites, fitxa i manuscrit) amb respostes fonamentades i citades.
               </p>
             </div>
             {notebook.messages.length > 0 && (
@@ -571,7 +571,7 @@ export function ResearchView() {
                             title: 'Trobada del Quadern Gemini',
                             body: msg.content,
                           });
-                          showToast('Resposta desada al quadern de Notes!');
+                          showToast('Resposta desada al quadern de notes!');
                         }}
                         className="flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-app)] px-2 py-1 text-[var(--text-primary)] hover:border-[var(--accent)]"
                       >

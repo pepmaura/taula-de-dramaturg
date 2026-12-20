@@ -401,7 +401,7 @@ export function ScriptEditorView() {
                 }
               }}
               className="rounded border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-2 py-1 text-[11px] italic text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
-              title="Inserir didascàlia en cursiva dins del diàleg (o convertir bloc a Didascàlia)"
+              title="Inserir didascàlia en cursiva dins del diàleg (o convertir bloc a didascàlia)"
             >
               +(Didascàlia)
             </button>

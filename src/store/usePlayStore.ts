@@ -727,7 +727,7 @@ export const usePlayStore = create<PlayStoreState>((set, get) => ({
     if (get().activeSceneId === sceneId && fallbackSceneId) {
       set({ activeSceneId: fallbackSceneId });
     }
-    get().showToast('Escena guardada a la Calaixera de descarts.');
+    get().showToast('Escena guardada a la calaixera de descarts.');
   },
 
   restoreDiscardedSnippet: (snippetId, targetActId) => {
@@ -903,7 +903,7 @@ export const usePlayStore = create<PlayStoreState>((set, get) => ({
       }
       return play;
     });
-    get().showToast('Bloc enviat a la Calaixera de descarts.');
+    get().showToast('Bloc enviat a la calaixera de descarts.');
   },
 
   reorderBlocksInScene: (sceneId, fromIdx, toIdx) => {

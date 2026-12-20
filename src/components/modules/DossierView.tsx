@@ -116,7 +116,7 @@ export function DossierView() {
         {/* Header */}
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-xl font-bold text-[var(--text-primary)]">Portada, Fitxa, Diagnòstic, Ritme i Regidoria</h2>
+            <h2 className="text-xl font-bold text-[var(--text-primary)]">Portada, fitxa, diagnòstic, ritme i regidoria</h2>
             <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
               Dissenya la portada de l’obra, completa el dossier dramatúrgic i revisa el ritme i el guió tècnic.
             </p>
@@ -708,7 +708,7 @@ export function DossierView() {
                 </div>
               </div>
               <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-4">
-                <div className="text-xs text-[var(--text-muted)]">Ràtio Diàleg / Acotacions</div>
+                <div className="text-xs text-[var(--text-muted)]">Ràtio diàleg / acotacions</div>
                 <div className="mt-1 text-2xl font-bold text-[var(--accent)]">
                   {rhythm.overallDialogueRatio}% <span className="text-sm font-normal text-[var(--text-secondary)]">diàleg</span>
                 </div>

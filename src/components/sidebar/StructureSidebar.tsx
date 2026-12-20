@@ -120,7 +120,7 @@ export function StructureSidebar() {
             className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-panel-hover)] hover:text-[var(--text-primary)]"
           >
             <FileText className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-            <span>Portada i Fitxa</span>
+            <span>Portada i fitxa</span>
           </button>
           <button
             type="button"
@@ -139,7 +139,7 @@ export function StructureSidebar() {
             className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-panel-hover)] hover:text-[var(--text-primary)]"
           >
             <Sparkles className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-            <span>Escenari i Regidoria</span>
+            <span>Escenari i regidoria</span>
           </button>
         </div>
 
@@ -246,7 +246,7 @@ export function StructureSidebar() {
                                   setConfirmDeleteSceneId(null);
                                 }}
                                 className="flex-1 rounded border border-amber-500/40 bg-amber-500/15 px-1.5 py-1 font-semibold text-amber-300 hover:bg-amber-500/25"
-                                title="Guardar a la Calaixera de descarts"
+                                title="Guardar a la calaixera de descarts"
                               >
                                 Descarts
                               </button>

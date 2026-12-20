@@ -163,7 +163,7 @@ function SortableSceneCard({
           <button
             type="button"
             onClick={onDiscard}
-            title="Enviar a la Calaixera de descarts"
+            title="Enviar a la calaixera de descarts"
             className="rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-panel-hover)] hover:text-amber-400"
           >
             <Archive className="h-3.5 w-3.5" />
@@ -454,7 +454,7 @@ export function StructureView() {
         {/* Header */}
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-xl font-bold text-[var(--text-primary)]">Estructura i Tauler d’Escenes</h2>
+            <h2 className="text-xl font-bold text-[var(--text-primary)]">Estructura i tauler d’escenes</h2>
             <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
               {play.acts.length} {play.acts.length === 1 ? 'acte' : 'actes'} · {totalScenes}{' '}
               {totalScenes === 1 ? 'escena' : 'escenes'} · Durada estimada total:{' '}

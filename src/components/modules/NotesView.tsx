@@ -42,7 +42,7 @@ export function NotesView() {
       <div className="mx-auto max-w-5xl space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-xl font-bold text-[var(--text-primary)]">Quadern de Notes</h2>
+            <h2 className="text-xl font-bold text-[var(--text-primary)]">Quadern de notes</h2>
             <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
               Filtra totes les notes de direcció, ritme, escenografia i repartiment abans d’un passi o una reescriptura.
             </p>

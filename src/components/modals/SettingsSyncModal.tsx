@@ -43,7 +43,7 @@ export function SettingsSyncModal({ open, onClose }: SettingsSyncModalProps) {
     <ModalDialog
       open={open}
       onClose={onClose}
-      title="Configuració, Google Drive i Traducció"
+      title="Configuració, Google Drive i traducció"
       subtitle={`Entorn detectat: ${isExt ? 'Extensió de Chrome (Manifest V3)' : 'Navegador Web / PWA'}`}
     >
       <div className="space-y-6 text-xs">
@@ -72,8 +72,8 @@ export function SettingsSyncModal({ open, onClose }: SettingsSyncModalProps) {
             <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-app)] p-2.5">
               <div className="font-semibold text-[var(--text-primary)]">Què afegeix Gemini API (opcional)</div>
               <p className="mt-0.5">
-                Quadern d’Investigació amb IA (anàlisi de PDFs i cites), traducció teatral literària i veus neuronals
-                Gemini TTS al Mode Assaig.
+                Quadern d’investigació amb IA (anàlisi de PDF i cites), traducció teatral literària i veus neuronals
+                Gemini TTS al mode assaig.
               </p>
             </div>
           </div>
@@ -198,7 +198,7 @@ export function SettingsSyncModal({ open, onClose }: SettingsSyncModalProps) {
           <p className="text-[11px] leading-relaxed text-[var(--text-secondary)]">
             La clau de Gemini és del tot opcional (model <em>cadascú usa la seva</em>). Sense clau, la traducció continua
             funcionant amb <strong>Chrome Translator local</strong> o <strong>MyMemory</strong>, la taula italiana usa les
-            veus natives del navegador i la secció d’Investigació serveix com a arxivador local de PDFs, imatges i cites.
+            veus natives del navegador i la secció d’investigació serveix com a arxivador local de PDF, imatges i cites.
           </p>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -236,7 +236,7 @@ export function SettingsSyncModal({ open, onClose }: SettingsSyncModalProps) {
             </div>
             <div className="sm:col-span-2">
               <label className="mb-1 block font-semibold text-[var(--text-secondary)]">
-                Model Gemini (Quadern d’Investigació i Traducció)
+                Model Gemini (quadern d’investigació i traducció)
               </label>
               <select
                 value={settings.geminiModel}
@@ -266,7 +266,7 @@ export function SettingsSyncModal({ open, onClose }: SettingsSyncModalProps) {
             <ol className="list-decimal space-y-0.5 pl-4">
               <li>Obre Google AI Studio amb el teu compte de Google i prem <strong>Create API key</strong>.</li>
               <li>Copia la clau (comença per <code>AIza...</code>) i enganxa-la al camp superior.</li>
-              <li>La clau es desa només al teu navegador i activa alhora el <strong>Quadern d’Investigació</strong>, la <strong>Traducció teatral</strong> i les <strong>Veus neuronals Gemini TTS</strong> del Mode Assaig.</li>
+              <li>La clau es desa només al teu navegador i activa alhora el <strong>quadern d’investigació</strong>, la <strong>traducció teatral</strong> i les <strong>veus neuronals Gemini TTS</strong> del mode assaig.</li>
             </ol>
           </div>
         </section>

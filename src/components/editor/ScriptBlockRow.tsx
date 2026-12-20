@@ -331,7 +331,7 @@ export function ScriptBlockRow({
             e.stopPropagation();
             onDiscard();
           }}
-          title="Enviar a la Calaixera de descarts"
+          title="Enviar a la calaixera de descarts"
           className="rounded p-0.5 hover:text-amber-400"
         >
           <Archive className="h-3 w-3" />
