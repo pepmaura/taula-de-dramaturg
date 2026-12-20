@@ -921,11 +921,11 @@ export function ScriptEditorView() {
             <span>Durada est. escena: ~{formatDuration(estimateSceneSeconds(scene))}</span>
           </div>
 
-          <div className="flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-app)] p-0.5">
+          <div className="flex shrink-0 items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-app)] p-0.5">
             <button
               type="button"
               onClick={() => setViewMode('write')}
-              className={`rounded-md px-2.5 py-0.5 text-[11px] font-medium ${
+              className={`whitespace-nowrap rounded-md px-2.5 py-0.5 text-[11px] font-medium ${
                 viewMode === 'write' ? 'bg-[var(--accent-soft)] text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'
               }`}
             >
@@ -934,11 +934,11 @@ export function ScriptEditorView() {
             <button
               type="button"
               onClick={() => setViewMode('preview')}
-              className={`flex items-center gap-1 rounded-md px-2.5 py-0.5 text-[11px] font-medium ${
+              className={`flex items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-0.5 text-[11px] font-medium ${
                 viewMode === 'preview' ? 'bg-[var(--accent-soft)] text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'
               }`}
             >
-              <Eye className="h-3 w-3" />
+              <Eye className="h-3 w-3 shrink-0" />
               Vista prèvia
             </button>
           </div>

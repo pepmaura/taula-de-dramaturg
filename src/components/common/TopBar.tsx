@@ -121,7 +121,7 @@ export function TopBar({ onOpenLibrary, onOpenExport, onOpenSettings }: TopBarPr
       </div>
 
       {/* Center: Main Module Tabs */}
-      <nav aria-label="Mòduls principals" className="flex items-center gap-0.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] p-1">
+      <nav aria-label="Mòduls principals" className="flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] p-1">
         {MODULE_TABS.map((tab) => {
           const isActive = activeModule === tab.id;
           return (
@@ -129,13 +129,13 @@ export function TopBar({ onOpenLibrary, onOpenExport, onOpenSettings }: TopBarPr
               key={tab.id}
               type="button"
               onClick={() => setActiveModule(tab.id)}
-              className={`flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={`flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-medium transition-colors xl:px-2.5 ${
                 isActive
                   ? 'bg-[var(--accent-soft)] text-[var(--text-primary)] shadow-xs ring-1 ring-[var(--accent)]/40'
                   : 'text-[var(--text-secondary)] hover:bg-[var(--bg-panel-hover)] hover:text-[var(--text-primary)]'
               }`}
             >
-              {tab.id === 'esborranys' && <History className="h-3 w-3" />}
+              {tab.id === 'esborranys' && <History className="h-3 w-3 shrink-0" />}
               <span>{tab.label}</span>
               {tab.id === 'esborranys' && draftsCount > 0 && (
                 <span className="ml-0.5 rounded-full bg-[var(--accent)]/25 px-1.5 text-[10px] text-[var(--text-primary)]">
@@ -148,17 +148,17 @@ export function TopBar({ onOpenLibrary, onOpenExport, onOpenSettings }: TopBarPr
       </nav>
 
       {/* Right: Rehearsal mode, Export, Settings, Theme */}
-      <div className="flex items-center gap-1.5">
+      <div className="flex shrink-0 items-center gap-1.5">
         <button
           type="button"
           onClick={() => setActiveModule(activeModule === 'assaig' ? 'escriptura' : 'assaig')}
-          className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+          className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
             activeModule === 'assaig'
               ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
               : 'border-[var(--border-strong)] bg-[var(--bg-panel)] text-[var(--text-primary)] hover:border-[var(--accent)]'
           }`}
         >
-          <PlayIcon className="h-3 w-3 fill-current" />
+          <PlayIcon className="h-3 w-3 shrink-0 fill-current" />
           <span>Mode assaig</span>
         </button>
 
