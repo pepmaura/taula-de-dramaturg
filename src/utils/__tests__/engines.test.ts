@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createDemoPlay, createPlayFromTemplate } from '../../data/templates';
 import { computeCastingDoubling, computeCharacterStats, computeRhythmInsights, getPlayWordCount } from '../analytics';
 import { comparePlays } from '../diffEngine';
-import { parseTheatricalPlainText } from '../importers';
+import { detectDialoguesInPlay, parseTheatricalPlainText } from '../importers';
 import { lintPlayOrthotypography } from '../orthotypography';
 import { exportCuesToCSV, extractProductionCues } from '../productionCues';
 
@@ -74,6 +74,29 @@ describe('Taula de dramaturg — Motors dramatúrgics', () => {
     expect(rhythm.scenes[0].replicaCount).toBe(2);
     expect(imported.acts[0].scenes[0].blocks[0].type).toBe('act-heading');
     expect(imported.acts[0].scenes[0].blocks[0].text).toBe('ACTE PRIMER');
+  });
+
+  it('detecta abreviatures d’una lletra (B:, J:) i expandeix àlies com Bernat (B)', () => {
+    const sample = `ACTE PRIMER\nESCENA 1\nBernat (B) està assegut a una taula. Joan (J) entra.\nB: (veu en Joan) Bon vespre\nJ: Gràcies. No ha estat fàcil.\nB: Clar que ens adaptam.`;
+    const imported = parseTheatricalPlainText(sample, 'El mal germà');
+    expect(imported.characters.map((c) => c.name)).toEqual(['BERNAT', 'JOAN']);
+    const dialogues = imported.acts[0].scenes[0].blocks.filter((b) => b.type === 'dialogue');
+    expect(dialogues.length).toBe(3);
+    expect(dialogues[0].characterName).toBe('BERNAT');
+    expect(dialogues[1].characterName).toBe('JOAN');
+
+    // Also test retroactive detection on existing stage-direction blocks
+    const rawPlay = createPlayFromTemplate('El mal germà', 'Josep', 'en-blanc');
+    rawPlay.acts[0].scenes[0].blocks = [
+      { id: '1', type: 'stage-direction', text: 'Bernat (B) està assegut. Joan (J) entra.' },
+      { id: '2', type: 'stage-direction', text: 'B: Bon vespre' },
+      { id: '3', type: 'stage-direction', text: 'J: Doncs ja em té aquí.' },
+    ];
+    const res = detectDialoguesInPlay(rawPlay);
+    expect(res.convertedCount).toBe(2);
+    expect(res.play.characters.map((c) => c.name)).toEqual(['BERNAT', 'JOAN']);
+    expect(res.play.acts[0].scenes[0].blocks[1].type).toBe('dialogue');
+    expect(res.play.acts[0].scenes[0].blocks[1].characterName).toBe('BERNAT');
   });
 
   it('inclou automàticament el títol de cada acte al principi del primer bloc de cada acte', () => {

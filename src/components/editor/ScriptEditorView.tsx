@@ -32,6 +32,7 @@ import {
   Timer,
   Underline,
   Undo2,
+  Wand2,
   X,
   ZoomIn,
   ZoomOut,
@@ -40,6 +41,7 @@ import { usePlayStore } from '../../store/usePlayStore';
 import type { BlockType } from '../../types/play';
 import { estimateSceneSeconds, formatDuration, getPlayWordCount, getSceneWordCount } from '../../utils/analytics';
 import { exportPlayAsTemplate } from '../../utils/exporters';
+import { detectDialoguesInPlay } from '../../utils/importers';
 import { lintPlayOrthotypography } from '../../utils/orthotypography';
 import { translateSceneBlocks, type TargetTranslationLang } from '../../utils/translation';
 import { StructureSidebar } from '../sidebar/StructureSidebar';
@@ -533,6 +535,27 @@ export function ScriptEditorView() {
             >
               <Focus className="h-3.5 w-3.5" />
               Focus
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                const res = detectDialoguesInPlay(play);
+                if (res.convertedCount === 0) {
+                  showToast('No s’han trobat nous diàlegs per convertir (ex. B: Text o NOM: Text).');
+                  return;
+                }
+                const newChars = res.play.characters.length - play.characters.length;
+                updateActivePlay(() => res.play);
+                showToast(
+                  `S’han convertit ${res.convertedCount} rèpliques${newChars > 0 ? ` i s’han creat ${newChars} personatges` : ''}.`
+                );
+              }}
+              title="Detecta rèpliques (ex. NOM: Text, B: Text) i expandeix abreviatures com Bernat (B)"
+              className="flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-2.5 py-1 text-xs text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
+            >
+              <Wand2 className="h-3.5 w-3.5 text-[var(--accent)]" />
+              Detectar diàlegs
             </button>
 
             <button
