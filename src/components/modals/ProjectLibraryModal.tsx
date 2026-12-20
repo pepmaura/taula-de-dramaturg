@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { BookOpen, Copy, Plus, Trash2, Upload } from 'lucide-react';
+import { AlertCircle, BookOpen, Copy, Loader2, Plus, Trash2, Upload } from 'lucide-react';
 import { PLAY_TEMPLATES } from '../../data/templates';
 import { usePlayStore } from '../../store/usePlayStore';
 import { getPlayWordCount } from '../../utils/analytics';
@@ -28,6 +28,8 @@ export function ProjectLibraryModal({ open, onClose }: ProjectLibraryModalProps)
   const [templateId, setTemplateId] = useState(PLAY_TEMPLATES[0].id);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [alsoTrashDrive, setAlsoTrashDrive] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [importError, setImportError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const handleCreate = async (e: React.FormEvent) => {
@@ -42,13 +44,18 @@ export function ProjectLibraryModal({ open, onClose }: ProjectLibraryModalProps)
   const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setImportError(null);
+    setImporting(true);
     try {
       const res = await importFileToPlay(file);
       await importPlayResult(res.play, res.drafts);
       onClose();
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Error en importar el fitxer');
+      const msg = err instanceof Error ? err.message : 'Error en importar el fitxer';
+      setImportError(msg);
+      showToast(msg);
     } finally {
+      setImporting(false);
       e.target.value = '';
     }
   };
@@ -83,22 +90,36 @@ export function ProjectLibraryModal({ open, onClose }: ProjectLibraryModalProps)
         </div>
 
         <div>
-          <input
-            ref={fileRef}
-            type="file"
-            accept=".docx,.fountain,.txt,.json"
-            onChange={handleImport}
-            className="hidden"
-          />
-          <button
-            type="button"
-            onClick={() => fileRef.current?.click()}
-            className="flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-app)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent)]"
-          >
-            <Upload className="h-3.5 w-3.5 text-[var(--accent)]" /> Importar Word / Fountain / JSON
-          </button>
+          <label className={`flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-app)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] ${importing ? 'pointer-events-none opacity-60' : ''}`}>
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".docx,.doc,.fountain,.txt,.json"
+              onChange={handleImport}
+              className="sr-only"
+            />
+            {importing ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--accent)]" /> Important...
+              </>
+            ) : (
+              <>
+                <Upload className="h-3.5 w-3.5 text-[var(--accent)]" /> Importar Word / Fountain / JSON
+              </>
+            )}
+          </label>
         </div>
       </div>
+
+      {importError && (
+        <div
+          role="alert"
+          className="mb-3 flex items-start gap-2 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{importError}</span>
+        </div>
+      )}
 
       {tab === 'list' ? (
         <div className="space-y-2.5">

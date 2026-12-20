@@ -307,10 +307,22 @@ export async function importFileToPlay(file: File): Promise<ImportedResult> {
     throw new Error('Format JSON no reconegut per Taula de dramaturg.');
   }
 
+  if (lower.endsWith('.doc')) {
+    throw new Error('Els fitxers antics .doc (Word 97-2003) no són compatibles. Obre’l a Word, LibreOffice o Google Docs i desa’l com a .docx.');
+  }
+
   if (lower.endsWith('.docx')) {
     const arrayBuffer = await file.arrayBuffer();
-    const result = await mammoth.extractRawText({ arrayBuffer });
-    return { play: parseTheatricalPlainText(result.value, baseTitle) };
+    try {
+      const result = await mammoth.extractRawText({ arrayBuffer });
+      if (!result.value || !result.value.trim()) {
+        throw new Error('El document .docx sembla buit o no conté text llegible.');
+      }
+      return { play: parseTheatricalPlainText(result.value, baseTitle) };
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : String(err);
+      throw new Error(`No s’ha pogut llegir el Word (.docx): ${detail}`);
+    }
   }
 
   // .fountain or .txt
