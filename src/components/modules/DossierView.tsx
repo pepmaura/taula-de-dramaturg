@@ -14,6 +14,7 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
+import { generateDossierDraftWithGemini } from '../../services/geminiNotebook';
 import { usePlayStore } from '../../store/usePlayStore';
 import type { CoverConfig } from '../../types/play';
 import { computeRhythmInsights } from '../../utils/analytics';
@@ -33,10 +34,15 @@ export function DossierView() {
   const setActiveScene = usePlayStore((s) => s.setActiveScene);
   const setActiveModule = usePlayStore((s) => s.setActiveModule);
   const saveToGoogleDocs = usePlayStore((s) => s.saveToGoogleDocs);
+  const settings = usePlayStore((s) => s.settings);
+  const showToast = usePlayStore((s) => s.showToast);
 
   const [tab, setTab] = useState<'cover' | 'dossier' | 'storycheck' | 'rhythm' | 'cues'>('cover');
   const [savingGDocKey, setSavingGDocKey] = useState<string | null>(null);
   const [lastGDoc, setLastGDoc] = useState<{ name: string; url: string } | null>(null);
+  const [generatingDraft, setGeneratingDraft] = useState(false);
+  const [overwriteExisting, setOverwriteExisting] = useState(false);
+  const [draftError, setDraftError] = useState<string | null>(null);
   const coverImageRef = useRef<HTMLInputElement>(null);
 
   const rhythm = useMemo(() => (play ? computeRhythmInsights(play) : null), [play]);
@@ -580,6 +586,83 @@ export function DossierView() {
         {/* Tab 1: Fitxa / Dossier */}
         {tab === 'dossier' && (
           <div className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-6 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] p-3.5">
+              <div className="space-y-0.5">
+                <div className="font-semibold text-[var(--text-primary)]">Esborrany automàtic de la fitxa (opcional)</div>
+                <p className="text-[11px] text-[var(--text-secondary)]">
+                  Usa la teva clau API de Gemini per redactar una primera proposta a partir del manuscrit. Tot el text queda editable.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-[var(--text-secondary)]">
+                  <input
+                    type="checkbox"
+                    checked={overwriteExisting}
+                    onChange={(e) => setOverwriteExisting(e.target.checked)}
+                  />
+                  Sobreescriure camps ja escrits
+                </label>
+                <button
+                  type="button"
+                  disabled={generatingDraft}
+                  onClick={async () => {
+                    setDraftError(null);
+                    setGeneratingDraft(true);
+                    try {
+                      const draft = await generateDossierDraftWithGemini(play, settings);
+                      const fields = [
+                        'subtitle',
+                        'shortSynopsis',
+                        'plotSynopsis',
+                        'themesAndTreatment',
+                        'characterPresentations',
+                        'settingNotes',
+                        'stagingProposal',
+                      ] as const;
+                      let filledCount = 0;
+                      updateActivePlay((p) => {
+                        for (const k of fields) {
+                          const val = draft[k];
+                          if (!val || typeof val !== 'string') continue;
+                          if (overwriteExisting || !p.dossier[k]?.trim()) {
+                            p.dossier[k] = val.trim();
+                            filledCount += 1;
+                          }
+                        }
+                        return p;
+                      }, true);
+                      showToast(
+                        filledCount > 0
+                          ? `Esborrany generat en ${filledCount} camps. Ja els pots editar lliurement!`
+                          : 'Tots els camps ja tenen text. Marca «Sobreescriure camps ja escrits» si vols regenerar-los.'
+                      );
+                    } catch (err) {
+                      const msg = err instanceof Error ? err.message : 'Error en generar l’esborrany amb IA.';
+                      setDraftError(msg);
+                    } finally {
+                      setGeneratingDraft(false);
+                    }
+                  }}
+                  className="flex shrink-0 items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-50"
+                >
+                  {generatingDraft ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" /> Generant...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="h-3.5 w-3.5" /> Generar esborrany
+                    </>
+                  )}
+                </button>
+              </div>
+              {draftError && (
+                <div className="w-full rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-[11px] text-rose-300">
+                  {draftError}
+                </div>
+              )}
+            </div>
+
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label className="mb-1 block font-semibold text-[var(--text-secondary)]">Títol de l’obra</label>

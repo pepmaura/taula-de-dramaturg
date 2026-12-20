@@ -246,3 +246,106 @@ Regles estrictes:
 
   return { answer, usedSourcesCount: sourceIndex };
 }
+
+export interface GeneratedDossierDraft {
+  subtitle?: string;
+  shortSynopsis?: string;
+  plotSynopsis?: string;
+  themesAndTreatment?: string;
+  characterPresentations?: string;
+  settingNotes?: string;
+  stagingProposal?: string;
+}
+
+/**
+ * Generates an editable draft for the play dossier using Gemini API (BYOK) based on the manuscript and characters.
+ */
+export async function generateDossierDraftWithGemini(
+  play: Play,
+  settings: AppSettings
+): Promise<GeneratedDossierDraft> {
+  const apiKey = settings.geminiApiKey.trim();
+  if (!apiKey) {
+    throw new Error(
+      'Cal configurar la teva clau API de Gemini a Configuració (⚙) per poder generar un esborrany de la fitxa amb IA.'
+    );
+  }
+
+  const manuscript = serializeManuscriptSource(play);
+  const existing = serializeDossierSource(play);
+  if (manuscript.length < 60) {
+    throw new Error('El manuscrit té massa poc text per generar un esborrany fiable de la fitxa.');
+  }
+
+  const langLabel = play.language === 'es' ? 'castellà' : play.language === 'en' ? 'anglès' : 'català';
+  const systemInstruction = `Ets un dramaturg i assessor editorial teatral. Analitza el manuscrit proporcionat i redacta un esborrany rigorós i útil de la fitxa de l’obra en ${langLabel}, seguint la normativa ortogràfica pròpia de la llengua (en català, sense majúscules d’estil anglès als títols).
+No inventis personatges ni fets que contradiguin el text; si un aspecte no queda clar, redacta una proposta prudent i oberta perquè l’autor la pugui editar.
+Respon EXCLUSIVAMENT amb un objecte JSON vàlid amb aquestes claus exactes:
+{
+  "subtitle": "Subtítol o gènere breu (ex. Comèdia dramàtica en un acte)",
+  "shortSynopsis": "Sinopsi breu o logline de 2-3 frases atractiva per a programació.",
+  "plotSynopsis": "Sinopsi argumental completa de 1-2 paràgrafs resumint el conflicte i l’evolució.",
+  "themesAndTreatment": "Temes principals i tractament dramatúrgic (to, ritme, estil).",
+  "characterPresentations": "Presentació breu de cada personatge principal i el seu rol.",
+  "settingNotes": "Descripció de l’escenari, espai escènic i atmosfera.",
+  "stagingProposal": "Proposta inicial de posada en escena, il·luminació i espai sonor."
+}`;
+
+  const primaryModel = normalizeGeminiModel(settings.geminiModel);
+  const requestBody = JSON.stringify({
+    system_instruction: { parts: [{ text: systemInstruction }] },
+    contents: [
+      {
+        role: 'user',
+        parts: [{ text: `${existing}\n\n${manuscript.slice(0, 120000)}` }],
+      },
+    ],
+    generationConfig: {
+      temperature: 0.4,
+      responseMimeType: 'application/json',
+    },
+  });
+
+  const callModel = (modelId: string) =>
+    fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        modelId
+      )}:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: requestBody,
+      }
+    );
+
+  let res = await callModel(primaryModel);
+  if (res.status === 404 && primaryModel !== FALLBACK_GEMINI_MODEL) {
+    res = await callModel(FALLBACK_GEMINI_MODEL);
+  }
+
+  if (!res.ok) {
+    const errText = await res.text();
+    let detail = errText.slice(0, 260);
+    try {
+      const parsed = JSON.parse(errText);
+      if (parsed?.error?.message) detail = parsed.error.message;
+    } catch {
+      // keep raw snippet
+    }
+    throw new Error(`Error Gemini API (${res.status}): ${detail}`);
+  }
+
+  const json = await res.json();
+  const rawText: string =
+    json?.candidates?.[0]?.content?.parts
+      ?.map((p: { text?: string }) => p.text || '')
+      .join('\n')
+      .trim() || '';
+
+  const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+  try {
+    return JSON.parse(cleaned) as GeneratedDossierDraft;
+  } catch {
+    throw new Error('La resposta de Gemini no ha retornat un JSON vàlid. Torna-ho a provar.');
+  }
+}
