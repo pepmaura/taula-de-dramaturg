@@ -214,6 +214,23 @@ function estimateWavDurationSeconds(bytes: Uint8Array, fallbackText: string): nu
   return Math.max(1.0, words / 2.4);
 }
 
+const geminiAudioCache = new Map<string, { url: string; duration: number }>();
+
+function sleepMs(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function parseRetryAfterMs(errMsg: string): number {
+  const m = errMsg.match(/retry in\s+([\d.]+)\s*s/i);
+  if (m) {
+    const secs = Number(m[1]);
+    if (Number.isFinite(secs) && secs > 0) {
+      return Math.min(65000, Math.ceil((secs + 1.5) * 1000));
+    }
+  }
+  return 15000;
+}
+
 export async function fetchGeminiTtsAudio(
   text: string,
   voiceId: string,
@@ -225,6 +242,10 @@ export async function fetchGeminiTtsAudio(
     throw new Error('Cal configurar la teva clau API de Gemini a Configuració (⚙) per usar les veus Gemini TTS.');
   }
 
+  const cacheKey = `${voiceId}|${speedPct}|${text.trim()}`;
+  const cached = geminiAudioCache.get(cacheKey);
+  if (cached) return cached;
+
   const mapped = GEMINI_VOICE_MAP[voiceId] || { voice: 'Kore', styleHint: 'natural theatrical delivery' };
   const paceHint =
     speedPct <= -10
@@ -233,39 +254,47 @@ export async function fetchGeminiTtsAudio(
         ? ', paced briskly and energetically'
         : '';
 
-  const res = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-goog-api-key': cleanKey,
-    },
-    body: JSON.stringify({
-      model: 'gemini-3.8-flash-lite-tts',
-      input: [
-        {
-          type: 'user_input',
-          content: [
-            {
-              type: 'text',
-              text,
-              annotations: [
-                {
-                  type: 'speech_metadata',
-                  style: `${mapped.styleHint}${paceHint}`,
-                },
-              ],
-            },
-          ],
-        },
-      ],
-      response_format: { type: 'audio' },
-      generation_config: {
-        speech_config: [{ voice: mapped.voice }],
+  const requestBody = JSON.stringify({
+    model: 'gemini-3.8-flash-lite-tts',
+    input: [
+      {
+        type: 'user_input',
+        content: [
+          {
+            type: 'text',
+            text,
+            annotations: [
+              {
+                type: 'speech_metadata',
+                style: `${mapped.styleHint}${paceHint}`,
+              },
+            ],
+          },
+        ],
       },
-    }),
+    ],
+    response_format: { type: 'audio' },
+    generation_config: {
+      speech_config: [{ voice: mapped.voice }],
+    },
   });
 
-  if (!res.ok) {
+  const maxAttempts = 3;
+  let res: Response | null = null;
+  let lastErrorMsg = '';
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    res = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': cleanKey,
+      },
+      body: requestBody,
+    });
+
+    if (res.ok) break;
+
     const rawErr = await res.text();
     let msg = rawErr.slice(0, 200);
     try {
@@ -274,7 +303,17 @@ export async function fetchGeminiTtsAudio(
     } catch {
       // keep raw snippet
     }
-    throw new Error(`Error Gemini TTS (${res.status}): ${msg}`);
+    lastErrorMsg = `Error Gemini TTS (${res.status}): ${msg}`;
+
+    if (res.status === 429 && attempt < maxAttempts) {
+      await sleepMs(parseRetryAfterMs(msg));
+      continue;
+    }
+    throw new Error(lastErrorMsg);
+  }
+
+  if (!res || !res.ok) {
+    throw new Error(lastErrorMsg || 'Error Gemini TTS desconegut.');
   }
 
   const json = await res.json();
@@ -310,7 +349,9 @@ export async function fetchGeminiTtsAudio(
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   const duration = estimateWavDurationSeconds(bytes, text);
   const url = URL.createObjectURL(new Blob([bytes], { type: mimeType }));
-  return { url, duration };
+  const out = { url, duration };
+  geminiAudioCache.set(cacheKey, out);
+  return out;
 }
 
 export async function fetchNeuralAudioUrl(
@@ -417,7 +458,7 @@ export async function preloadSceneAudio(
   if (engine === 'gemini') {
     const map = new Map<string, PreloadedSceneLine>();
     let totalDuration = 0;
-    const concurrency = 3;
+    const concurrency = 1;
     let cursor = 0;
 
     const worker = async () => {
