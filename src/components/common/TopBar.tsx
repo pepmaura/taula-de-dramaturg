@@ -1,0 +1,248 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  BookOpen,
+  Check,
+  Cloud,
+  CloudOff,
+  Download,
+  Feather,
+  FolderKanban,
+  History,
+  Palette,
+  Play as PlayIcon,
+  RefreshCw,
+  Settings,
+} from 'lucide-react';
+import { THEME_OPTIONS } from '../../data/themes';
+import { usePlayStore } from '../../store/usePlayStore';
+import type { ActiveModule } from '../../types/play';
+
+interface TopBarProps {
+  onOpenLibrary: () => void;
+  onOpenExport: () => void;
+  onOpenSettings: () => void;
+}
+
+const MODULE_TABS: Array<{ id: ActiveModule; label: string }> = [
+  { id: 'escriptura', label: 'Escriptura' },
+  { id: 'estructura', label: 'Estructura' },
+  { id: 'personatges', label: 'Personatges' },
+  { id: 'notes', label: 'Notes' },
+  { id: 'investigacio', label: 'Investigació' },
+  { id: 'fitxa', label: 'Portada i Fitxa' },
+  { id: 'esborranys', label: 'Esborranys' },
+];
+
+export function TopBar({ onOpenLibrary, onOpenExport, onOpenSettings }: TopBarProps) {
+  const plays = usePlayStore((s) => s.plays);
+  const activePlayId = usePlayStore((s) => s.activePlayId);
+  const activeModule = usePlayStore((s) => s.activeModule);
+  const setActiveModule = usePlayStore((s) => s.setActiveModule);
+  const settings = usePlayStore((s) => s.settings);
+  const updateSettings = usePlayStore((s) => s.updateSettings);
+  const syncStatus = usePlayStore((s) => s.syncStatus);
+  const syncMessage = usePlayStore((s) => s.syncMessage);
+  const googleUser = usePlayStore((s) => s.googleUser);
+  const syncNowToDrive = usePlayStore((s) => s.syncNowToDrive);
+  const draftsCount = usePlayStore((s) => s.drafts.length);
+
+  const activePlay = plays.find((p) => p.id === activePlayId);
+  const [themeMenuOpen, setThemeMenuOpen] = useState(false);
+  const themeMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!themeMenuOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (themeMenuRef.current && !themeMenuRef.current.contains(e.target as Node)) {
+        setThemeMenuOpen(false);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setThemeMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, [themeMenuOpen]);
+
+  return (
+    <header className="no-print flex h-13 shrink-0 items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-sidebar)] px-3 select-none">
+      {/* Left: Brand + Active Play selector + Save/Sync badge */}
+      <div className="flex min-w-0 items-center gap-2">
+        <button
+          type="button"
+          onClick={onOpenLibrary}
+          title="Biblioteca de projectes"
+          className="flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent)]"
+        >
+          <FolderKanban className="h-3.5 w-3.5 text-[var(--accent)]" />
+          <span className="hidden xl:inline">Biblioteca</span>
+        </button>
+
+        <div className="flex items-center gap-1.5 pl-1">
+          <Feather className="h-4 w-4 text-[var(--accent)]" />
+          <span className="hidden text-xs font-semibold tracking-wide text-[var(--text-secondary)] lg:inline">
+            Taula de dramaturg
+          </span>
+        </div>
+
+        {activePlay && (
+          <button
+            type="button"
+            onClick={onOpenLibrary}
+            className="flex max-w-[190px] items-center gap-1.5 truncate rounded-md px-2 py-1 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-panel-hover)]"
+            title={`${activePlay.title} — ${activePlay.currentPhaseLabel}`}
+          >
+            <BookOpen className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
+            <span className="truncate">{activePlay.title}</span>
+          </button>
+        )}
+
+        <button
+          type="button"
+          onClick={googleUser ? syncNowToDrive : onOpenSettings}
+          title={syncMessage}
+          className="hidden items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-2.5 py-1 text-[11px] text-[var(--text-secondary)] hover:border-[var(--accent)] md:flex"
+        >
+          {syncStatus === 'syncing' ? (
+            <RefreshCw className="h-3 w-3 animate-spin text-[var(--accent)]" />
+          ) : syncStatus === 'offline' ? (
+            <CloudOff className="h-3 w-3 text-amber-400" />
+          ) : googleUser ? (
+            <Cloud className="h-3 w-3 text-emerald-400" />
+          ) : (
+            <Cloud className="h-3 w-3 text-[var(--text-muted)]" />
+          )}
+          <span className="max-w-[155px] truncate">{syncMessage}</span>
+        </button>
+      </div>
+
+      {/* Center: Main Module Tabs */}
+      <nav aria-label="Mòduls principals" className="flex items-center gap-0.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] p-1">
+        {MODULE_TABS.map((tab) => {
+          const isActive = activeModule === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveModule(tab.id)}
+              className={`flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+                isActive
+                  ? 'bg-[var(--accent-soft)] text-[var(--text-primary)] shadow-xs ring-1 ring-[var(--accent)]/40'
+                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-panel-hover)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              {tab.id === 'esborranys' && <History className="h-3 w-3" />}
+              <span>{tab.label}</span>
+              {tab.id === 'esborranys' && draftsCount > 0 && (
+                <span className="ml-0.5 rounded-full bg-[var(--accent)]/25 px-1.5 text-[10px] text-[var(--text-primary)]">
+                  {draftsCount}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* Right: Rehearsal mode, Export, Settings, Theme */}
+      <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => setActiveModule(activeModule === 'assaig' ? 'escriptura' : 'assaig')}
+          className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+            activeModule === 'assaig'
+              ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+              : 'border-[var(--border-strong)] bg-[var(--bg-panel)] text-[var(--text-primary)] hover:border-[var(--accent)]'
+          }`}
+        >
+          <PlayIcon className="h-3 w-3 fill-current" />
+          <span>Mode assaig</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenExport}
+          title="Exportar (PDF, Word, Fountain, Sobretítols, Còpia de seguretat)"
+          className="rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-panel-hover)] hover:text-[var(--text-primary)]"
+        >
+          <Download className="h-4 w-4" />
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenSettings}
+          title="Configuració, Google Drive i Traducció"
+          className="rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-panel-hover)] hover:text-[var(--text-primary)]"
+        >
+          <Settings className="h-4 w-4" />
+        </button>
+
+        <div className="relative" ref={themeMenuRef}>
+          <button
+            type="button"
+            onClick={() => setThemeMenuOpen((v) => !v)}
+            title="Canviar tema de la interfície"
+            aria-expanded={themeMenuOpen}
+            aria-haspopup="menu"
+            className={`rounded-lg p-1.5 transition-colors ${
+              themeMenuOpen
+                ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-panel-hover)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            <Palette className="h-4 w-4" />
+          </button>
+
+          {themeMenuOpen && (
+            <div
+              role="menu"
+              aria-label="Temes de la interfície"
+              className="absolute right-0 top-full z-50 mt-2 w-60 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-panel)] p-2 shadow-xl"
+            >
+              <div className="px-2 pb-1.5 text-[11px] font-semibold text-[var(--text-muted)]">
+                Tema de la interfície
+              </div>
+              <div className="space-y-1">
+                {THEME_OPTIONS.map((t) => {
+                  const selected = settings.theme === t.id || (settings.theme === 'system' && t.id === 'dark');
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={selected}
+                      onClick={() => {
+                        updateSettings({ theme: t.id });
+                        setThemeMenuOpen(false);
+                      }}
+                      className={`flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition-colors ${
+                        selected
+                          ? 'bg-[var(--accent-soft)] text-[var(--text-primary)] ring-1 ring-[var(--accent)]/40'
+                          : 'text-[var(--text-secondary)] hover:bg-[var(--bg-panel-hover)] hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex overflow-hidden rounded-full border border-[var(--border-strong)]">
+                          <span className="h-4 w-2.5" style={{ backgroundColor: t.swatches[0] }} />
+                          <span className="h-4 w-2.5" style={{ backgroundColor: t.swatches[2] }} />
+                        </span>
+                        <div>
+                          <div className="font-medium leading-tight">{t.name}</div>
+                          <div className="text-[10px] leading-tight text-[var(--text-muted)]">{t.description}</div>
+                        </div>
+                      </div>
+                      {selected && <Check className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}

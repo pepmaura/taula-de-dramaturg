@@ -1,0 +1,260 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+
+  --bg-app: #0f141d;
+  --bg-sidebar: #131925;
+  --bg-panel: #18202e;
+  --bg-panel-hover: #212b3d;
+  --bg-input: #111722;
+  --border-subtle: #263246;
+  --border-strong: #394a66;
+  --text-primary: #ecf1f8;
+  --text-secondary: #9aa9c2;
+  --text-muted: #6c7c96;
+  --accent: #4a86e8;
+  --accent-hover: #6499ef;
+  --accent-soft: rgba(74, 134, 232, 0.16);
+
+  /* Paper sheet colors (Appia cream paper) */
+  --paper-bg: #faf6ec;
+  --paper-text: #1c1f26;
+  --paper-muted: #666e7a;
+  --paper-border: #e5decb;
+}
+
+:root[data-theme="light"],
+:root:not([data-theme]):has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+  --bg-app: #f1f4f9;
+  --bg-sidebar: #e7ecf4;
+  --bg-panel: #ffffff;
+  --bg-panel-hover: #f2f6fc;
+  --bg-input: #ffffff;
+  --border-subtle: #d4dce8;
+  --border-strong: #b4c2d6;
+  --text-primary: #17202e;
+  --text-secondary: #47556b;
+  --text-muted: #718096;
+  --accent: #2f6fdb;
+  --accent-hover: #245cc0;
+  --accent-soft: rgba(47, 111, 219, 0.12);
+}
+
+:root[data-theme="dark"],
+:root:not([data-theme]):has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+/* Dark theme: Nit de boira (calm dark grey + silver mist) */
+:root[data-theme="fog"] {
+  color-scheme: dark;
+  --bg-app: #141517;
+  --bg-sidebar: #181a1d;
+  --bg-panel: #1f2226;
+  --bg-panel-hover: #292d32;
+  --bg-input: #16181b;
+  --border-subtle: #2e3238;
+  --border-strong: #434952;
+  --text-primary: #eceef1;
+  --text-secondary: #a5acb6;
+  --text-muted: #767d87;
+  --accent: #7f97b2;
+  --accent-hover: #96adc7;
+  --accent-soft: rgba(127, 151, 178, 0.16);
+}
+
+/* Dark theme: Teatre càlid (warm espresso + soft brass amber) */
+:root[data-theme="espresso"] {
+  color-scheme: dark;
+  --bg-app: #181310;
+  --bg-sidebar: #1f1814;
+  --bg-panel: #241c17;
+  --bg-panel-hover: #30251e;
+  --bg-input: #1b1511;
+  --border-subtle: #3a2d24;
+  --border-strong: #524034;
+  --text-primary: #f5ede4;
+  --text-secondary: #bda996;
+  --text-muted: #8c7866;
+  --accent: #d4914a;
+  --accent-hover: #e2a463;
+  --accent-soft: rgba(212, 145, 74, 0.17);
+}
+
+/* Light theme: Pergamí (warm antique cream + burgundy) */
+:root[data-theme="sepia"] {
+  color-scheme: light;
+  --bg-app: #f4efe6;
+  --bg-sidebar: #eae2d5;
+  --bg-panel: #fcf9f2;
+  --bg-panel-hover: #f0e9dc;
+  --bg-input: #fffdf8;
+  --border-subtle: #ddd3c2;
+  --border-strong: #c4b59d;
+  --text-primary: #2b2118;
+  --text-secondary: #635143;
+  --text-muted: #8c7969;
+  --accent: #9e4747;
+  --accent-hover: #863838;
+  --accent-soft: rgba(158, 71, 71, 0.12);
+}
+
+/* Light theme: Boira nòrdica (crisp slate-blue + steel blue) */
+:root[data-theme="nord"] {
+  color-scheme: light;
+  --bg-app: #eef2f6;
+  --bg-sidebar: #e3e9f0;
+  --bg-panel: #fafcfe;
+  --bg-panel-hover: #ebf0f6;
+  --bg-input: #ffffff;
+  --border-subtle: #d0dae5;
+  --border-strong: #aebdcf;
+  --text-primary: #1a2430;
+  --text-secondary: #4a5b6e;
+  --text-muted: #73869b;
+  --accent: #3b6ea5;
+  --accent-hover: #2f5b8a;
+  --accent-soft: rgba(59, 110, 165, 0.12);
+}
+
+/* Light theme: Clar nòrdic (lighter, airier Nordic mist) */
+:root[data-theme="glaciar"] {
+  color-scheme: light;
+  --bg-app: #f7f9fc;
+  --bg-sidebar: #f0f4f8;
+  --bg-panel: #ffffff;
+  --bg-panel-hover: #f1f6fb;
+  --bg-input: #ffffff;
+  --border-subtle: #dde5ee;
+  --border-strong: #c0cedd;
+  --text-primary: #18222e;
+  --text-secondary: #4a5d73;
+  --text-muted: #788ca3;
+  --accent: #2e73b8;
+  --accent-hover: #235d97;
+  --accent-soft: rgba(46, 115, 184, 0.11);
+}
+
+.paper-dark {
+  --paper-bg: #161b24;
+  --paper-text: #e8edf5;
+  --paper-muted: #8f9bb0;
+  --paper-border: #2c3547;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Native <dialog> best practices (Modern Web Guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+  background-color: var(--bg-panel);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 0;
+  max-width: min(92vw, 760px);
+  width: 100%;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  margin: auto;
+}
+
+dialog::backdrop {
+  background: rgba(8, 6, 14, 0.68);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+/* Theatrical paper canvas */
+.script-paper {
+  background-color: var(--paper-bg);
+  color: var(--paper-text);
+  border: 1px solid var(--paper-border);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.32);
+}
+
+.typewriter-dimmed {
+  opacity: 0.32;
+  transition: opacity 0.2s ease;
+}
+
+.typewriter-dimmed:hover,
+.typewriter-dimmed:focus-within {
+  opacity: 1;
+}
+
+/* Paginated Print & PDF Export (@media print) */
+@page {
+  size: A4 portrait;
+  margin: 22mm 20mm 22mm 24mm;
+}
+
+@media print {
+  body,
+  html,
+  #root {
+    background: #ffffff !important;
+    color: #000000 !important;
+    height: auto !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .script-paper {
+    box-shadow: none !important;
+    border: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+    width: 100% !important;
+  }
+
+  .dialogue-block {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .act-heading-print {
+    break-before: page;
+    page-break-before: always;
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "Taula de dramaturg",
+  "short_name": "Dramaturg",
+  "description": "Estudi d'escriptura teatral per a Chrome amb sincronització a Google Drive",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#14111c",
+  "theme_color": "#14111c",
+  "lang": "ca",
+  "icons": [
+    {
+      "src": "./icons/icon-48.png",
+      "sizes": "48x48",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/icon-128.png",
+      "sizes": "128x128",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

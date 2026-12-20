@@ -1,0 +1,40 @@
+{
+  "name": "taula-de-dramaturg",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Taula de dramaturg — Estudi d'escriptura teatral per a Chrome (Extensió MV3 i PWA) amb sincronització a Google Drive",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.app.json && vite build",
+    "build:extension": "tsc --noEmit -p tsconfig.app.json && vite build --config vite.extension.config.ts",
+    "build:all": "tsc --noEmit -p tsconfig.app.json && vite build && vite build --config vite.extension.config.ts",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "dexie": "^4.0.11",
+    "diff": "^7.0.0",
+    "docx": "^9.5.0",
+    "lucide-react": "^0.511.0",
+    "mammoth": "^1.9.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "zustand": "^5.0.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.8",
+    "@types/chrome": "^0.0.323",
+    "@types/diff": "^7.0.2",
+    "@types/react": "^19.1.5",
+    "@types/react-dom": "^19.1.5",
+    "@vitejs/plugin-react": "^4.5.0",
+    "tailwindcss": "^4.1.8",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.1.4"
+  }
+}

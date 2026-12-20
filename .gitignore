@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+dist-extension/
+
+# Local Python TTS environment, Piper ONNX models & audio cache
+.tts-venv/
+.piper-models/
+.tts-cache/
+__pycache__/
+*.pyc
+
+# Environment & local secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Editor & OS files
+.DS_Store
+Thumbs.db
+*.log
+.codegraph/
