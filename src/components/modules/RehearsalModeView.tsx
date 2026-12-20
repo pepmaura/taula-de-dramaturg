@@ -29,8 +29,8 @@ export function RehearsalModeView() {
   const recordRehearsalTime = usePlayStore((s) => s.recordRehearsalTime);
   const addNote = usePlayStore((s) => s.addNote);
 
-  // Theatrical duration estimator pace (word count + diction style)
-  const [pace, setPace] = useState<TheatricalPace>('natural');
+  // Theatrical duration estimator pace (word count + diction style, or synced to teleprompter speed)
+  const [pace, setPace] = useState<TheatricalPace | 'teleprompter'>('natural');
   const [readLang, setReadLang] = useState<LanguageCode>('ca');
 
   // Stopwatch state
@@ -46,6 +46,7 @@ export function RehearsalModeView() {
   const [autoScroll, setAutoScroll] = useState(false);
   const [scrollSpeed, setScrollSpeed] = useState(1.2);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const [scrollablePx, setScrollablePx] = useState(0);
 
   // Quick director note
   const [quickNoteText, setQuickNoteText] = useState('');
@@ -90,14 +91,45 @@ export function RehearsalModeView() {
     return () => cancelAnimationFrame(rafId);
   }, [autoScroll, scrollSpeed]);
 
+  useEffect(() => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    const measure = () => setScrollablePx(Math.max(0, el.scrollHeight - el.clientHeight));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [activeSceneId, readLang, play?.typography.fontSize, hiddenCharIds.length]);
+
   if (!play || !currentItem) return null;
   const { act, scene } = currentItem;
 
-  const sceneEstimate = computeDetailedSceneDuration(scene, pace);
-  const fullPlayEstimateSeconds = flatScenes.reduce(
-    (sum, item) => sum + computeDetailedSceneDuration(item.scene, pace).totalSeconds,
-    0
-  );
+  const isTeleprompterSynced = pace === 'teleprompter';
+  const basePace: TheatricalPace = isTeleprompterSynced ? 'natural' : pace;
+  const rawSceneEstimate = computeDetailedSceneDuration(scene, basePace);
+  // Teleprompter scrolls ~scrollSpeed * 0.55 px/frame at 60fps (~scrollSpeed * 33 px/s)
+  const pxPerSecond = Math.max(1, scrollSpeed * 0.55 * 60);
+  const teleprompterSceneSeconds =
+    scrollablePx > 0
+      ? Math.max(1, Math.round(scrollablePx / pxPerSecond))
+      : Math.max(1, Math.round(rawSceneEstimate.totalSeconds * (1.2 / Math.max(0.2, scrollSpeed))));
+  const scaleFactor =
+    isTeleprompterSynced && rawSceneEstimate.totalSeconds > 0
+      ? teleprompterSceneSeconds / rawSceneEstimate.totalSeconds
+      : 1;
+  const sceneEstimate = isTeleprompterSynced
+    ? {
+        ...rawSceneEstimate,
+        dialogueSeconds: Math.round(rawSceneEstimate.dialogueSeconds * scaleFactor),
+        turnsSeconds: Math.round(rawSceneEstimate.turnsSeconds * scaleFactor),
+        stageSeconds: Math.round(rawSceneEstimate.stageSeconds * scaleFactor),
+        totalSeconds: teleprompterSceneSeconds,
+      }
+    : rawSceneEstimate;
+  const fullPlayEstimateSeconds = flatScenes.reduce((sum, item) => {
+    const base = computeDetailedSceneDuration(item.scene, basePace).totalSeconds;
+    return sum + (isTeleprompterSynced ? Math.round(base * scaleFactor) : base);
+  }, 0);
 
   const toggleHideChar = (charId: string) => {
     setHiddenCharIds((prev) =>
@@ -189,7 +221,7 @@ export function RehearsalModeView() {
 
           <select
             value={pace}
-            onChange={(e) => setPace(e.target.value as TheatricalPace)}
+            onChange={(e) => setPace(e.target.value as TheatricalPace | 'teleprompter')}
             aria-label="Ritme i tipus de dicció teatral"
             className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-2 py-1 text-[11px] text-[var(--text-primary)]"
           >
@@ -198,6 +230,9 @@ export function RehearsalModeView() {
                 {PACE_WPM[k].label}
               </option>
             ))}
+            <option value="teleprompter">
+              Sincronitzat amb el teleprompter ({scrollSpeed.toFixed(1)}×)
+            </option>
           </select>
 
           <div className="grid grid-cols-3 gap-1.5 rounded-lg bg-[var(--bg-app)] p-2 text-center text-[10px]">
