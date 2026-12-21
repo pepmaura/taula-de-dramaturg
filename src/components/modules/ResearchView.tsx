@@ -207,9 +207,9 @@ export function ResearchView() {
   const defaultSceneId = activeSceneId || play.acts[0]?.scenes[0]?.id || '';
 
   return (
-    <div className="flex min-h-0 flex-1 overflow-hidden bg-[var(--bg-app)]">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[var(--bg-app)] lg:flex-row">
       {/* LEFT COLUMN: Fonts (NotebookLM Sources Sidebar) */}
-      <aside className="flex w-96 shrink-0 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-sidebar)]">
+      <aside className="flex max-h-[45vh] w-full shrink-0 flex-col border-b border-[var(--border-subtle)] bg-[var(--bg-sidebar)] lg:max-h-none lg:w-96 lg:border-r lg:border-b-0">
         <div className="border-b border-[var(--border-subtle)] p-4">
           <div className="flex items-center justify-between gap-2">
             <div>

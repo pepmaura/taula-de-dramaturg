@@ -169,9 +169,9 @@ export function RehearsalModeView() {
   };
 
   return (
-    <div className="flex min-h-0 flex-1 overflow-hidden bg-[var(--bg-app)]">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[var(--bg-app)] lg:flex-row">
       {/* Left Control Column */}
-      <aside className="flex w-80 shrink-0 flex-col gap-3 overflow-y-auto border-r border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-4">
+      <aside className="flex max-h-[45vh] w-full shrink-0 flex-col gap-3 overflow-y-auto border-b border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-3 lg:max-h-none lg:w-80 lg:border-r lg:border-b-0 lg:p-4">
         <div>
           <span className="text-[10px] font-bold tracking-widest text-[var(--accent)] uppercase">MODE ASSAIG</span>
           <h2 className="mt-0.5 text-base font-bold text-[var(--text-primary)]">{scene.title}</h2>
@@ -407,8 +407,8 @@ export function RehearsalModeView() {
       </aside>
 
       {/* Main Clean Reading Script Surface */}
-      <div ref={scrollContainerRef} className="flex-1 overflow-y-auto px-8 py-10">
-        <div className="script-paper mx-auto max-w-3xl rounded-2xl px-12 py-12">
+      <div ref={scrollContainerRef} className="flex-1 overflow-y-auto px-3 py-4 sm:px-8 sm:py-10">
+        <div className="script-paper mx-auto max-w-3xl rounded-2xl px-4 py-6 sm:px-12 sm:py-12">
           <div className="mb-6 flex items-center justify-between border-b border-[var(--paper-border)] pb-2 text-xs font-bold tracking-widest uppercase opacity-60">
             <span>
               {play.title} · {act.title} · {scene.title}

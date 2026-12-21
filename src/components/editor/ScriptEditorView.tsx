@@ -25,6 +25,8 @@ import {
   Mic,
   MicOff,
   Moon,
+  PanelLeft,
+  PanelRight,
   Plus,
   Redo2,
   Search,
@@ -91,6 +93,7 @@ export function ScriptEditorView() {
   const [viewMode, setViewMode] = useState<'write' | 'preview'>('write');
   const [zoom, setZoom] = useState(100);
   const [typewriterMode, setTypewriterMode] = useState(false);
+  const [mobilePanel, setMobilePanel] = useState<'structure' | 'notes' | null>(null);
 
   // Panels
   const [showFind, setShowFind] = useState(false);
@@ -262,19 +265,69 @@ export function ScriptEditorView() {
   };
 
   return (
-    <div className="flex min-h-0 flex-1 overflow-hidden">
-      <StructureSidebar />
+    <div className="relative flex min-h-0 flex-1 overflow-hidden">
+      {/* Desktop Left Sidebar */}
+      <div className="hidden lg:flex">
+        <StructureSidebar />
+      </div>
+
+      {/* Mobile Left Drawer (Estructura) */}
+      {mobilePanel === 'structure' && (
+        <div className="fixed inset-0 z-40 flex lg:hidden">
+          <div className="flex h-full max-w-[85vw] flex-col bg-[var(--bg-sidebar)] shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-3 py-2">
+              <span className="text-xs font-bold text-[var(--text-primary)]">Estructura</span>
+              <button
+                type="button"
+                onClick={() => setMobilePanel(null)}
+                className="rounded-lg p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-panel-hover)]"
+                aria-label="Tancar estructura"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex min-h-0 flex-1 overflow-hidden">
+              <StructureSidebar />
+            </div>
+          </div>
+          <button
+            type="button"
+            aria-label="Tancar panell"
+            onClick={() => setMobilePanel(null)}
+            className="flex-1 bg-black/50"
+          />
+        </div>
+      )}
 
       {/* Center Manuscript Area */}
       <div className="flex min-w-0 flex-1 flex-col bg-[var(--bg-app)]">
         {/* Breadcrumb + Toolbar Row 1 */}
-        <div className="no-print border-b border-[var(--border-subtle)] bg-[var(--bg-sidebar)] px-4 py-2">
-          <div className="mb-1.5 flex items-center justify-between text-[11px] text-[var(--text-muted)]">
-            <div>
-              <span>{play.title}</span> · <span>{act.title}</span> ·{' '}
-              <span className="font-semibold text-[var(--accent)]">{scene.title}</span>
+        <div className="no-print border-b border-[var(--border-subtle)] bg-[var(--bg-sidebar)] px-2.5 py-2 sm:px-4">
+          <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setMobilePanel('structure')}
+                className="flex shrink-0 items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-primary)] lg:hidden"
+              >
+                <PanelLeft className="h-3.5 w-3.5 text-[var(--accent)]" />
+                <span>Estructura</span>
+              </button>
+              <div className="truncate">
+                <span className="hidden sm:inline">{play.title} · </span>
+                <span className="hidden md:inline">{act.title} · </span>
+                <span className="font-semibold text-[var(--accent)]">{scene.title}</span>
+              </div>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <button
+                type="button"
+                onClick={() => setMobilePanel('notes')}
+                className="flex shrink-0 items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-primary)] lg:hidden"
+              >
+                <PanelRight className="h-3.5 w-3.5 text-[var(--accent)]" />
+                <span>Notes</span>
+              </button>
               <button
                 type="button"
                 onClick={() => setPomodoroRunning((r) => !r)}
@@ -286,7 +339,7 @@ export function ScriptEditorView() {
                 <Timer className="h-3 w-3" />
                 {formatDuration(pomodoroLeft)}
               </button>
-              <span title={`Objectiu diari: ${todayWords}/${play.writingGoalWordsPerDay} paraules`}>
+              <span className="hidden sm:inline" title={`Objectiu diari: ${todayWords}/${play.writingGoalWordsPerDay} paraules`}>
                 Avui: <strong className="text-[var(--text-primary)]">{todayWords}</strong>/{play.writingGoalWordsPerDay} par. ({goalPct}%)
               </span>
             </div>
@@ -692,15 +745,14 @@ export function ScriptEditorView() {
         </div>
 
         {/* Scrollable Paper Canvas */}
-        <div className="flex-1 overflow-y-auto px-6 py-8">
+        <div className="flex-1 overflow-y-auto px-2.5 py-4 sm:px-6 sm:py-8">
           <div
-            className={`script-paper mx-auto rounded-xl transition-all ${
+            className={`script-paper mx-auto rounded-xl px-4 py-6 transition-all sm:px-14 sm:pt-11 sm:pb-16 ${
               settings.paperDark ? 'paper-dark' : ''
             } ${bilingualLang ? 'max-w-5xl' : 'max-w-[780px]'}`}
             style={{
               transform: zoom !== 100 ? `scale(${zoom / 100})` : undefined,
               transformOrigin: 'top center',
-              padding: '44px 56px 64px',
             }}
           >
             {/* Running Header like Appia Script */}
@@ -936,12 +988,12 @@ export function ScriptEditorView() {
         </div>
 
         {/* Bottom Status Bar (Appia style) */}
-        <div className="no-print flex h-9 shrink-0 items-center justify-between border-t border-[var(--border-subtle)] bg-[var(--bg-sidebar)] px-4 text-xs text-[var(--text-muted)]">
-          <div className="flex items-center gap-4">
+        <div className="no-print flex min-h-9 shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] bg-[var(--bg-sidebar)] px-3 py-1.5 text-[11px] text-[var(--text-muted)] sm:px-4 sm:text-xs">
+          <div className="flex items-center gap-3 sm:gap-4">
             <span>
-              <strong className="text-[var(--text-primary)]">{totalWords}</strong> paraules totals ({sceneWords} en aquesta escena)
+              <strong className="text-[var(--text-primary)]">{totalWords}</strong> par. ({sceneWords} escena)
             </span>
-            <span>Durada est. escena: ~{formatDuration(estimateSceneSeconds(scene))}</span>
+            <span className="hidden sm:inline">Durada est. escena: ~{formatDuration(estimateSceneSeconds(scene))}</span>
           </div>
 
           <div className="flex shrink-0 items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-app)] p-0.5">
@@ -968,13 +1020,48 @@ export function ScriptEditorView() {
         </div>
       </div>
 
-      {/* Right Contextual Scene Notes Panel */}
-      <SceneNotesSidebar
-        sceneId={scene.id}
-        activeBlockId={activeBlock?.id || null}
-        draftNoteForBlockId={draftNoteBlockId}
-        onClearDraftBlock={() => setDraftNoteBlockId(null)}
-      />
+      {/* Desktop Right Contextual Scene Notes Panel */}
+      <div className="hidden lg:flex">
+        <SceneNotesSidebar
+          sceneId={scene.id}
+          activeBlockId={activeBlock?.id || null}
+          draftNoteForBlockId={draftNoteBlockId}
+          onClearDraftBlock={() => setDraftNoteBlockId(null)}
+        />
+      </div>
+
+      {/* Mobile Right Drawer (Notes d'escena) */}
+      {mobilePanel === 'notes' && (
+        <div className="fixed inset-0 z-40 flex justify-end lg:hidden">
+          <button
+            type="button"
+            aria-label="Tancar panell"
+            onClick={() => setMobilePanel(null)}
+            className="flex-1 bg-black/50"
+          />
+          <div className="flex h-full max-w-[85vw] flex-col bg-[var(--bg-sidebar)] shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-3 py-2">
+              <span className="text-xs font-bold text-[var(--text-primary)]">Notes d’escena</span>
+              <button
+                type="button"
+                onClick={() => setMobilePanel(null)}
+                className="rounded-lg p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-panel-hover)]"
+                aria-label="Tancar notes"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex min-h-0 flex-1 overflow-hidden">
+              <SceneNotesSidebar
+                sceneId={scene.id}
+                activeBlockId={activeBlock?.id || null}
+                draftNoteForBlockId={draftNoteBlockId}
+                onClearDraftBlock={() => setDraftNoteBlockId(null)}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

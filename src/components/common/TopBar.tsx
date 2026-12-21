@@ -69,7 +69,7 @@ export function TopBar({ onOpenLibrary, onOpenExport, onOpenSettings }: TopBarPr
   }, [themeMenuOpen]);
 
   return (
-    <header className="no-print flex h-13 shrink-0 items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-sidebar)] px-3 select-none">
+    <header className="no-print flex min-h-13 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-sidebar)] px-2.5 py-1.5 select-none lg:flex-nowrap lg:px-3 lg:py-0">
       {/* Left: Brand + Active Play selector + Save/Sync badge */}
       <div className="flex min-w-0 items-center gap-2">
         <button
@@ -121,7 +121,7 @@ export function TopBar({ onOpenLibrary, onOpenExport, onOpenSettings }: TopBarPr
       </div>
 
       {/* Center: Main Module Tabs */}
-      <nav aria-label="Mòduls principals" className="flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] p-1">
+      <nav aria-label="Mòduls principals" className="order-3 flex w-full min-w-0 items-center gap-0.5 overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] p-1 lg:order-none lg:w-auto">
         {MODULE_TABS.map((tab) => {
           const isActive = activeModule === tab.id;
           return (
@@ -152,14 +152,15 @@ export function TopBar({ onOpenLibrary, onOpenExport, onOpenSettings }: TopBarPr
         <button
           type="button"
           onClick={() => setActiveModule(activeModule === 'assaig' ? 'escriptura' : 'assaig')}
-          className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+          className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-xs font-semibold transition-colors sm:px-3 ${
             activeModule === 'assaig'
               ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
               : 'border-[var(--border-strong)] bg-[var(--bg-panel)] text-[var(--text-primary)] hover:border-[var(--accent)]'
           }`}
         >
           <PlayIcon className="h-3 w-3 shrink-0 fill-current" />
-          <span>Mode assaig</span>
+          <span className="hidden sm:inline">Mode assaig</span>
+          <span className="sm:hidden">Assaig</span>
         </button>
 
         <button
