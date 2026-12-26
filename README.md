@@ -6,6 +6,7 @@
 Estudi d’escriptura teatral de **programari lliure** (llicència [MIT](LICENSE)) per a navegador web (**PWA instal·lable**, adaptada a escriptori i mòbil) i **Extensió de Chrome Manifest V3**. Funciona **100 % en local (`IndexedDB`)** i ofereix integracions **opcionals** amb **Google Drive** i **Gemini API** (model *BYOK*: cada usuari fa servir la seva pròpia clau).
 
 - **Aplicació web en directe:** https://pepmaura.github.io/taula-de-dramaturg/
+- **Pàgina de presentació i vídeo tutorial:** https://pepmaura.github.io/taula-de-dramaturg/presentacio.html
 - **Repositori i codi font:** https://github.com/pepmaura/taula-de-dramaturg
 - **Errors i propostes:** https://github.com/pepmaura/taula-de-dramaturg/issues
 - **Guia de contribució:** [CONTRIBUTING.md](CONTRIBUTING.md)

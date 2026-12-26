@@ -109,6 +109,7 @@ const ca = {
   settingsFossRepo: 'Codi font (GitHub)',
   settingsFossIssues: 'Informar d’error / propostes',
   settingsFossLicense: 'Llicència MIT',
+  landingTutorialLink: 'Presentació i tutorial',
 
   // Library Modal
   libraryModalTitle: 'Biblioteca de projectes — Taula de dramaturg',
@@ -333,6 +334,7 @@ const es: typeof ca = {
   settingsFossRepo: 'Código fuente (GitHub)',
   settingsFossIssues: 'Informar de error / propuestas',
   settingsFossLicense: 'Licencia MIT',
+  landingTutorialLink: 'Presentación y tutorial',
 
   // Library Modal
   libraryModalTitle: 'Biblioteca de proyectos — Taula de dramaturg',
@@ -557,6 +559,7 @@ const en: typeof ca = {
   settingsFossRepo: 'Source code (GitHub)',
   settingsFossIssues: 'Report bug / ideas',
   settingsFossLicense: 'MIT License',
+  landingTutorialLink: 'Overview & tutorial',
 
   // Library Modal
   libraryModalTitle: 'Project library — Taula de dramaturg',

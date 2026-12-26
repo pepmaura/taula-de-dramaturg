@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
   Check,
+  CircleHelp,
   Cloud,
   CloudOff,
   Download,
@@ -187,6 +188,17 @@ export function TopBar({ onOpenLibrary, onOpenExport, onOpenSettings }: TopBarPr
         >
           <Download className="h-4 w-4" />
         </button>
+
+        <a
+          href="./presentacio.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          title={t.landingTutorialLink}
+          aria-label={t.landingTutorialLink}
+          className="rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-panel-hover)] hover:text-[var(--text-primary)]"
+        >
+          <CircleHelp className="h-4 w-4" />
+        </a>
 
         <a
           href="https://github.com/pepmaura/taula-de-dramaturg"

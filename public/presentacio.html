@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taula de dramaturg — Estudi d’escriptura teatral de programari lliure</title>
+  <meta name="description" content="Estudi d’escriptura teatral en català, castellà i anglès. 100 % local al navegador, edició bilingüe, mode assaig, guió de regidoria i programari lliure (MIT)." />
+  <link rel="icon" type="image/png" href="./icons/icon-48.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    html, body {
+      background-color: #f7f9fc;
+      color: #14202e;
+      margin: 0;
+      padding: 0;
+      overflow-x: clip;
+      font-family: "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      scroll-behavior: smooth;
+    }
+
+    :root {
+      --bg: #f7f9fc;
+      --bg-alt: #eef3f8;
+      --surface: #ffffff;
+      --paper: #faf6ec;
+      --paper-border: #e5decb;
+      --ink: #14202e;
+      --ink-80: rgba(20, 32, 46, 0.80);
+      --muted: #56697e;
+      --subtle: #7c8fa4;
+      --line: rgba(20, 32, 46, 0.11);
+      --line-strong: rgba(20, 32, 46, 0.20);
+      --accent: #2e73b8;
+      --accent-dark: #1f558c;
+      --accent-soft: rgba(46, 115, 184, 0.11);
+      --dark-bg: #101823;
+      --dark-surface: #172231;
+      --dark-line: rgba(244, 247, 251, 0.14);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    ::selection {
+      background: rgba(46, 115, 184, 0.22);
+      color: #101823;
+    }
+
+    a, button {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    /* Subtle unifying film grain */
+    .grain {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      pointer-events: none;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Architectural side hairlines on wide desktop */
+    .arch-guides {
+      position: fixed;
+      inset: 0;
+      max-width: 1320px;
+      margin: 0 auto;
+      border-left: 1px solid rgba(20, 32, 46, 0.045);
+      border-right: 1px solid rgba(20, 32, 46, 0.045);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    @media (min-width: 768px) {
+      .container { padding: 0 44px; }
+    }
+
+    /* Floating Pill Header (Orvante split-pill architecture) */
+    .site-header {
+      position: sticky;
+      top: 16px;
+      z-index: 60;
+      padding: 0 16px;
+      margin-top: 16px;
+    }
+    .header-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 0 0 1px rgba(20, 32, 46, 0.09), 0 8px 26px rgba(20, 32, 46, 0.06);
+      border-radius: 999px;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 14px 6px 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13.5px;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-style: italic;
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .nav-seg {
+      position: relative;
+      display: none;
+      align-items: center;
+      padding: 5px;
+      gap: 2px;
+    }
+    @media (min-width: 920px) {
+      .nav-seg { display: inline-flex; }
+    }
+    .nav-indicator {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      left: 5px;
+      width: 0;
+      border-radius: 999px;
+      background: var(--ink);
+      transition: transform 0.32s var(--ease-out), width 0.32s var(--ease-out);
+      z-index: 0;
+    }
+    .nav-link {
+      position: relative;
+      z-index: 1;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 7px 16px;
+      border-radius: 999px;
+      color: var(--muted);
+      transition: color 0.22s ease;
+      white-space: nowrap;
+    }
+    .nav-link.is-active {
+      color: #ffffff;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lang-pill {
+      display: inline-flex;
+      padding: 4px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .lang-btn[aria-pressed="true"] {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--ink);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 10px 18px 10px 20px;
+      border-radius: 999px;
+      border: 0;
+      cursor: pointer;
+      box-shadow:
+        0 1px 2px rgba(20, 32, 46, 0.14),
+        0 6px 16px rgba(20, 32, 46, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      transition: transform 0.22s var(--ease-out), background 0.22s ease;
+      white-space: nowrap;
+    }
+    .btn-primary:hover {
+      background: var(--accent-dark);
+      transform: translateY(-1px);
+    }
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-arrow {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      display: inline-grid;
+      place-items: center;
+      transition: transform 0.25s var(--ease-out);
+    }
+    .btn-primary:hover .btn-arrow {
+      transform: translate(1px, -1px);
+    }
+    @media (max-width: 640px) {
+      .site-header .btn-primary {
+        padding: 8px;
+        width: 38px;
+        height: 38px;
+        justify-content: center;
+      }
+      .site-header .btn-primary > span[data-i18n] {
+        display: none;
+      }
+      .site-header .btn-primary .btn-arrow {
+        background: transparent;
+      }
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 11px 22px;
+      border-radius: 999px;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 0 1px var(--line-strong), 0 4px 16px rgba(20, 32, 46, 0.05);
+      border: 0;
+      cursor: pointer;
+      transition: transform 0.22s var(--ease-out), box-shadow 0.22s ease;
+    }
+    .btn-secondary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 0 1px var(--accent), 0 8px 22px rgba(46, 115, 184, 0.12);
+    }
+
+    /* HERO */
+    .hero {
+      padding: 68px 0 92px;
+    }
+    @media (min-width: 900px) {
+      .hero { padding: 84px 0 120px; }
+    }
+
+    .hero-top {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      align-items: end;
+      margin-bottom: 48px;
+    }
+    @media (min-width: 960px) {
+      .hero-top {
+        grid-template-columns: 1.35fr 0.65fr;
+        gap: 48px;
+        margin-bottom: 56px;
+      }
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 14px 5px 7px;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 0 0 1px var(--line);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+    .eyebrow-chip {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-weight: 600;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .hero-title {
+      font-size: clamp(38px, 5.0vw, 72px);
+      font-weight: 500;
+      line-height: 0.98;
+      letter-spacing: -0.038em;
+      margin: 0;
+      color: var(--ink);
+    }
+    .hero-title .serif-accent {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+      padding-right: 0.04em;
+    }
+    .mask-line {
+      display: block;
+      overflow: hidden;
+      padding-bottom: 0.08em;
+    }
+    .mask-line > span {
+      display: inline-block;
+    }
+
+    .hero-aside {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .hero-lede {
+      font-size: clamp(16px, 1.35vw, 18.5px);
+      line-height: 1.56;
+      color: var(--muted);
+      margin: 0;
+      max-width: 32rem;
+    }
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    @media (max-width: 560px) {
+      .eyebrow {
+        flex-wrap: wrap;
+        border-radius: 14px;
+        padding: 7px 12px;
+        gap: 6px 10px;
+      }
+      .hero-ctas .btn-primary,
+      .hero-ctas .btn-secondary {
+        width: 100%;
+        justify-content: center;
+      }
+      .window-dots {
+        display: none;
+      }
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--subtle);
+    }
+    .meta-strip span {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .meta-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* VIDEO SHOWCASE FRAME */
+    .cinema-shell {
+      background: #ffffff;
+      border-radius: 28px;
+      padding: 12px;
+      box-shadow:
+        0 0 0 1px rgba(20, 32, 46, 0.09),
+        0 24px 68px rgba(20, 32, 46, 0.11);
+    }
+    @media (min-width: 768px) {
+      .cinema-shell {
+        padding: 18px;
+        border-radius: 34px;
+      }
+    }
+
+    .cinema-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 10px 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .window-dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .window-dots i {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(20, 32, 46, 0.16);
+      display: block;
+    }
+    .cinema-label {
+      font-weight: 600;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .video-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #eef3f9;
+      box-shadow: inset 0 0 0 1px rgba(20, 32, 46, 0.07);
+    }
+    .video-stage video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .video-play-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, rgba(20, 32, 46, 0.04) 0%, rgba(20, 32, 46, 0.28) 100%);
+      border: 0;
+      width: 100%;
+      cursor: pointer;
+      transition: opacity 0.3s ease;
+    }
+    .video-play-overlay.is-playing {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .play-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(20, 32, 46, 0.90);
+      backdrop-filter: blur(10px);
+      color: #fff;
+      padding: 14px 26px 14px 18px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 500;
+      box-shadow: 0 16px 40px rgba(20, 32, 46, 0.28);
+      transition: transform 0.25s var(--ease-out), background 0.25s ease;
+    }
+    .video-play-overlay:hover .play-pill {
+      transform: scale(1.04);
+      background: var(--accent-dark);
+    }
+    .play-disc {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+    }
+    @media (max-width: 560px) {
+      .play-pill {
+        padding: 9px 16px 9px 11px;
+        font-size: 12.5px;
+        gap: 9px;
+      }
+      .play-disc {
+        width: 26px;
+        height: 26px;
+      }
+    }
+
+    /* Interactive Video Chapters */
+    .chapters-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 14px 4px 4px;
+    }
+    .chapter-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--muted);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .chapter-btn:hover {
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+    .chapter-btn.is-current {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #ffffff;
+    }
+    .chapter-time {
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      opacity: 0.72;
+    }
+
+    /* SECTION 2: DARK SHEET + ORVANTE WORD-FILL MANIFESTO */
+    .dark-sheet {
+      position: relative;
+      z-index: 4;
+      background: var(--dark-bg);
+      color: #f4f7fb;
+      border-radius: 40px 40px 0 0;
+      padding: 36px 0 136px;
+    }
+    @media (min-width: 900px) {
+      .dark-sheet {
+        border-radius: 56px 56px 0 0;
+        padding: 44px 0 168px;
+      }
+    }
+
+    .sheet-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--dark-line);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(244, 247, 251, 0.52);
+    }
+
+    .manifesto-wrap {
+      max-width: 920px;
+      margin: 92px auto 0;
+    }
+    @media (min-width: 900px) {
+      .manifesto-wrap { margin-top: 124px; }
+    }
+    .eyebrow-dark {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #6aa6e2;
+      margin-bottom: 26px;
+      display: block;
+    }
+    .manifesto-text {
+      font-size: clamp(28px, 4.1vw, 52px);
+      line-height: 1.26;
+      letter-spacing: -0.028em;
+      font-weight: 400;
+      margin: 0;
+    }
+    .m-word {
+      color: rgba(244, 247, 251, 0.25);
+      transition: color 0.18s linear;
+    }
+    .m-word.is-lit {
+      color: #f4f7fb;
+    }
+    .m-word.is-half {
+      color: rgba(244, 247, 251, 0.62);
+    }
+
+    .manifesto-sub {
+      margin-top: 44px;
+      font-size: clamp(17px, 1.6vw, 22px);
+      line-height: 1.5;
+      color: rgba(244, 247, 251, 0.72);
+      max-width: 38rem;
+    }
+    .manifesto-sub em {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-style: italic;
+      font-size: 1.15em;
+      color: #8abcf0;
+    }
+
+    /* SECTION 3: LIGHT SHEET — ASYMMETRIC 7/5/5/7 BENTO MODULES */
+    .modules-sheet {
+      position: relative;
+      z-index: 5;
+      background: var(--bg);
+      border-radius: 40px 40px 0 0;
+      margin-top: -40px;
+      padding: 96px 0 110px;
+    }
+    @media (min-width: 900px) {
+      .modules-sheet {
+        border-radius: 56px 56px 0 0;
+        margin-top: -52px;
+        padding: 132px 0 136px;
+      }
+    }
+
+    .section-head {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 680px;
+      margin-bottom: 56px;
+    }
+    .section-index {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .section-title {
+      font-size: clamp(32px, 4.4vw, 56px);
+      font-weight: 500;
+      line-height: 1.02;
+      letter-spacing: -0.032em;
+      margin: 0;
+    }
+    .section-title .serif-accent {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      color: var(--accent);
+    }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    @media (min-width: 960px) {
+      .bento-grid {
+        grid-template-columns: repeat(12, 1fr);
+        gap: 22px;
+      }
+      .span-7 { grid-column: span 7; }
+      .span-5 { grid-column: span 5; }
+    }
+
+    .bento-card {
+      background: var(--surface);
+      border-radius: 28px;
+      padding: 30px;
+      box-shadow: 0 0 0 1px var(--line), 0 10px 30px rgba(20, 32, 46, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      transition: transform 0.28s var(--ease-out), box-shadow 0.28s ease;
+    }
+    @media (min-width: 768px) {
+      .bento-card { padding: 36px; }
+    }
+    .bento-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 0 1px rgba(46, 115, 184, 0.28), 0 18px 40px rgba(20, 32, 46, 0.07);
+    }
+
+    .bento-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .bento-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      display: grid;
+      place-items: center;
+    }
+    .bento-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--subtle);
+    }
+    .bento-card h3 {
+      font-size: 23px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 14px 0 8px;
+    }
+    .bento-card p {
+      font-size: 15.5px;
+      line-height: 1.55;
+      color: var(--muted);
+      margin: 0;
+      max-width: 46ch;
+    }
+
+    /* Mini authentic UI specimens inside bento cards */
+    .specimen-paper {
+      background: var(--paper);
+      border: 1px solid var(--paper-border);
+      border-radius: 16px;
+      padding: 18px 22px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 15px;
+      line-height: 1.55;
+      color: #1c1f26;
+    }
+    .specimen-paper .sp-char {
+      font-family: "Inter Tight", sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      color: var(--accent-dark);
+      margin-right: 6px;
+    }
+    .cue-pill {
+      display: inline-block;
+      font-family: "Inter Tight", sans-serif;
+      font-style: normal;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: rgba(184, 117, 20, 0.15);
+      color: #965d0e;
+      margin-left: 4px;
+    }
+    .cue-pill.so {
+      background: rgba(46, 115, 184, 0.15);
+      color: #1f558c;
+    }
+
+    .specimen-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sp-chip {
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+
+    .specimen-rhythm {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      height: 76px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+    }
+    .specimen-rhythm i {
+      flex: 1;
+      display: block;
+      border-radius: 5px 5px 2px 2px;
+      background: var(--accent);
+      opacity: 0.82;
+    }
+
+    /* SECTION 4: ORVANTE BORDERED OPEN-SOURCE & PRIVACY PANEL */
+    .foss-section {
+      padding: 20px 0 110px;
+    }
+    .foss-panel {
+      border-radius: 34px;
+      background: #ffffff;
+      border: 1px solid var(--line-strong);
+      padding: 34px 26px;
+      box-shadow: 0 20px 54px rgba(20, 32, 46, 0.06);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 36px;
+    }
+    @media (min-width: 960px) {
+      .foss-panel {
+        padding: 56px;
+        grid-template-columns: 1.05fr 0.95fr;
+        align-items: center;
+        gap: 48px;
+      }
+    }
+
+    .foss-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 600px) {
+      .foss-stats { grid-template-columns: 1fr; }
+    }
+    .stat-card {
+      border-radius: 20px;
+      padding: 22px 20px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+    }
+    .stat-card.dark {
+      background: var(--dark-bg);
+      color: #f4f7fb;
+      border-color: var(--dark-bg);
+    }
+    .stat-num {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: clamp(40px, 4.5vw, 56px);
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+      display: block;
+      margin-bottom: 10px;
+    }
+    .stat-lbl {
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .stat-card.dark .stat-lbl {
+      color: rgba(244, 247, 251, 0.72);
+    }
+
+    .foss-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 26px;
+    }
+
+    /* FOOTER */
+    .site-footer {
+      border-top: 1px solid var(--line);
+      padding: 36px 0 max(40px, env(safe-area-inset-bottom));
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .footer-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .footer-nav a {
+      text-decoration: none;
+      color: var(--muted);
+      transition: color 0.2s ease;
+    }
+    .footer-nav a:hover {
+      color: var(--accent-dark);
+    }
+
+    /* Entrance & scroll reveal motion (visible fallback by default if JS fails) */
+    .reveal {
+      opacity: 1;
+      transform: none;
+    }
+    html.js-anim .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.75s var(--ease-out), transform 0.75s var(--ease-out);
+    }
+    html.js-anim .reveal.is-in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html, body { scroll-behavior: auto; }
+      html.js-anim .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .m-word { color: #f4f7fb !important; transition: none !important; }
+      .bento-card, .btn-primary, .btn-secondary, .nav-indicator { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="arch-guides" aria-hidden="true"></div>
+
+  <!-- Floating Split-Pill Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="./" class="brand-pill glass-pill">
+        <span class="brand-mark" aria-hidden="true">T</span>
+        <span>Taula de dramaturg</span>
+      </a>
+
+      <nav class="nav-seg glass-pill" id="pill-nav" aria-label="Seccions">
+        <span class="nav-indicator" id="nav-indicator" aria-hidden="true"></span>
+        <a href="#inici" class="nav-link is-active" data-i18n="navHome">Estudi</a>
+        <a href="#tutorial" class="nav-link" data-i18n="navVideo">Tutorial</a>
+        <a href="#moduls" class="nav-link" data-i18n="navModules">Mòduls</a>
+        <a href="#lliure" class="nav-link" data-i18n="navOpen">Codi lliure</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-pill glass-pill" role="group" aria-label="Idioma">
+          <button type="button" class="lang-btn" data-lang="ca" aria-pressed="true">CA</button>
+          <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">ES</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+
+        <a href="./" class="btn-primary">
+          <span data-i18n="ctaOpen">Obrir l’estudi</span>
+          <span class="btn-arrow" aria-hidden="true">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9L9 3M4.5 3H9v4.5"/></svg>
+          </span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="inici">
+    <!-- SECTION 1: EDITORIAL HERO + INTERACTIVE TUTORIAL VIDEO -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-top">
+          <div>
+            <div class="eyebrow reveal">
+              <span class="eyebrow-chip" data-i18n="badgeChip">MIT · Programari lliure</span>
+              <span data-i18n="badgeText">100 % local al navegador · Sense registre</span>
+            </div>
+            <h1 class="hero-title reveal" style="transition-delay: 80ms;">
+              <span class="mask-line"><span data-i18n="heroLine1">Escriu teatre sense</span></span>
+              <span class="mask-line"><span data-i18n="heroLine2">barallar-te</span> <span class="serif-accent" data-i18n="heroLineAccent">amb els marges.</span></span>
+            </h1>
+          </div>
+
+          <div class="hero-aside reveal" style="transition-delay: 160ms;">
+            <p class="hero-lede" data-i18n="heroLede">
+              Un estudi d’escriptura teatral en català, castellà i anglès que uneix manuscrit, repartiment, investigació, diagnòstic de ritme i mode assaig en un sol espai obert.
+            </p>
+            <div class="hero-ctas">
+              <a href="./" class="btn-primary">
+                <span data-i18n="ctaStart">Començar a escriure</span>
+                <span class="btn-arrow" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9L9 3M4.5 3H9v4.5"/></svg>
+                </span>
+              </a>
+              <a href="#tutorial" class="btn-secondary" id="btn-watch">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 001.52.85l11-6.86a1 1 0 000-1.7l-11-6.86A1 1 0 008 5.14z"/></svg>
+                <span data-i18n="ctaTutorial">Veure el tutorial (1:48)</span>
+              </a>
+            </div>
+            <div class="meta-strip">
+              <span><i class="meta-dot"></i> <b data-i18n="meta1">CA · ES · EN</b></span>
+              <span><i class="meta-dot"></i> <b data-i18n="meta2">7 temes harmònics</b></span>
+              <span><i class="meta-dot"></i> <b data-i18n="meta3">PWA + Chrome MV3</b></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tutorial Video Centerpiece -->
+        <div id="tutorial" class="cinema-shell reveal" style="transition-delay: 240ms;">
+          <div class="cinema-topbar">
+            <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="cinema-label">
+              <span class="live-dot"></span>
+              <span data-i18n="videoHeader">Recorregut guiat · Escriure una escena en directe (1:48)</span>
+            </div>
+            <span style="font-variant-numeric: tabular-nums;">1080p · CA</span>
+          </div>
+
+          <div class="video-stage">
+            <video
+              id="tutorial-video"
+              src="./video/taula-de-dramaturg-explicatiu.mp4"
+              poster="./video/poster.png"
+              controls
+              playsinline
+              preload="metadata"
+            ></video>
+            <button type="button" class="video-play-overlay" id="video-overlay" aria-label="Reproduir el vídeo tutorial">
+              <span class="play-pill">
+                <span class="play-disc" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                </span>
+                <span data-i18n="playOverlay">Reproduir tutorial amb àudio</span>
+              </span>
+            </button>
+          </div>
+
+          <div class="chapters-bar" role="tablist" aria-label="Capítols del tutorial">
+            <button type="button" class="chapter-btn is-current" data-seek="0">
+              <span class="chapter-time">0:00</span> <span data-i18n="ch1">Escriptura en directe</span>
+            </button>
+            <button type="button" class="chapter-btn" data-seek="23">
+              <span class="chapter-time">0:23</span> <span data-i18n="ch2">Personatges i doblatge</span>
+            </button>
+            <button type="button" class="chapter-btn" data-seek="33">
+              <span class="chapter-time">0:33</span> <span data-i18n="ch3">Estructura i notes</span>
+            </button>
+            <button type="button" class="chapter-btn" data-seek="40">
+              <span class="chapter-time">0:40</span> <span data-i18n="ch4">Investigació i NotebookLM</span>
+            </button>
+            <button type="button" class="chapter-btn" data-seek="50">
+              <span class="chapter-time">0:50</span> <span data-i18n="ch5">Story Check i ritme</span>
+            </button>
+            <button type="button" class="chapter-btn" data-seek="60">
+              <span class="chapter-time">1:00</span> <span data-i18n="ch6">Bilingüe i mode assaig</span>
+            </button>
+            <button type="button" class="chapter-btn" data-seek="71">
+              <span class="chapter-time">1:11</span> <span data-i18n="ch7">Exportacions i MIT</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: ORVANTE SCROLL-ILLUMINATED MANIFESTO -->
+    <section class="dark-sheet" aria-labelledby="manifesto-eyebrow">
+      <div class="container">
+        <div class="sheet-bar">
+          <span>TAULA DE DRAMATURG · 2026</span>
+          <span data-i18n="scrollCue">DESPLAÇA PER LLEGIR ↓</span>
+          <span data-i18n="sheetRight">OFICI DRAMATÚRGIC</span>
+        </div>
+
+        <div class="manifesto-wrap">
+          <span class="eyebrow-dark" id="manifesto-eyebrow" data-i18n="manifestoEyebrow">01 // Per què existeix</span>
+          <p class="manifesto-text" id="manifesto-words"></p>
+          <p class="manifesto-sub" id="manifesto-sub"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: ASYMMETRIC 7/5/5/7 BENTO OF MODULES -->
+    <section class="modules-sheet" id="moduls">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-index" data-i18n="modIndex">02 // Arquitectura de l’estudi</span>
+          <h2 class="section-title">
+            <span data-i18n="modTitle1">De la primera rèplica</span>
+            <span class="serif-accent" data-i18n="modTitle2">a la nit d’estrena.</span>
+          </h2>
+        </div>
+
+        <div class="bento-grid">
+          <!-- Card 1 (span 7) -->
+          <article class="bento-card span-7 reveal">
+            <div>
+              <div class="bento-top">
+                <span class="bento-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4Z"/></svg>
+                </span>
+                <span class="bento-tag" data-i18n="c1Tag">Escriptura · Ctrl+1..6</span>
+              </div>
+              <h3 data-i18n="c1Title">Manuscrit àgil amb detecció de diàlegs</h3>
+              <p data-i18n="c1Desc">
+                Escriu amb abreviatures ràpides (A:, M:) o importa un Word existent: l’editor reconeix els personatges, posa acotacions en cursiva, revisa l’ortotipografia i aplica format teatral europeu o anglosaxó.
+              </p>
+            </div>
+            <div class="specimen-paper" aria-hidden="true">
+              <div style="font-style:italic; color:#5e574c; margin-bottom:8px;">
+                (Una taula buida. Dues cadires. <span class="cue-pill">#llum</span> freda, cenital)
+              </div>
+              <div><span class="sp-char">ANNA:</span> Fa mitja hora que mirem el full en blanc.</div>
+              <div style="margin-top:4px;"><span class="sp-char">MARC:</span> Dona’m una rèplica. I l’obra començarà sola. <span class="cue-pill so">#so</span></div>
+            </div>
+          </article>
+
+          <!-- Card 2 (span 5) -->
+          <article class="bento-card span-5 reveal">
+            <div>
+              <div class="bento-top">
+                <span class="bento-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 014-4h4a4 4 0 014 4v2"/><path d="M16 3.13a4 4 0 010 7.75"/><path d="M21 21v-2a4 4 0 00-3-3.85"/></svg>
+                </span>
+                <span class="bento-tag" data-i18n="c2Tag">Personatges · Estructura</span>
+              </div>
+              <h3 data-i18n="c2Title">Reanomenat global, doblatge i descarts</h3>
+              <p data-i18n="c2Desc">
+                Actualitza un nom a tota l’obra en un clic, calcula amb quants intèrprets mínims es pot representar el repartiment, dibuixa el mapa SVG de relacions i desa escenes dubtoses a la calaixera de descarts.
+              </p>
+            </div>
+            <div class="specimen-chips" aria-hidden="true">
+              <span class="sp-chip">A: → ANNA ✓</span>
+              <span class="sp-chip" data-i18n="c2Chip2">4 papers → 2 intèrprets</span>
+              <span class="sp-chip" data-i18n="c2Chip3">Calaixera de descarts</span>
+            </div>
+          </article>
+
+          <!-- Card 3 (span 5) -->
+          <article class="bento-card span-5 reveal">
+            <div>
+              <div class="bento-top">
+                <span class="bento-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V8"/><path d="M17 16v-3"/></svg>
+                </span>
+                <span class="bento-tag" data-i18n="c3Tag">Investigació · Diagnòstic</span>
+              </div>
+              <h3 data-i18n="c3Title">Quaderns NotebookLM, Story Check i ritme</h3>
+              <p data-i18n="c3Desc">
+                Arxiva PDF, imatges i cites en local, vincula diversos quaderns de NotebookLM, avalua el conflicte amb Story Check, mesura el pols dramàtic i converteix #llum i #so en guió de regidoria CSV.
+              </p>
+            </div>
+            <div class="specimen-rhythm" aria-hidden="true">
+              <i style="height:44%"></i>
+              <i style="height:72%"></i>
+              <i style="height:58%"></i>
+              <i style="height:94%; background:#1f8a5b;"></i>
+              <i style="height:66%"></i>
+            </div>
+          </article>
+
+          <!-- Card 4 (span 7) -->
+          <article class="bento-card span-7 reveal">
+            <div>
+              <div class="bento-top">
+                <span class="bento-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l6 6"/><path d="M4 14l6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="M22 22l-5-10-5 10"/><path d="M14 18h6"/></svg>
+                </span>
+                <span class="bento-tag" data-i18n="c4Tag">Bilingüe · Assaig · Exportació</span>
+              </div>
+              <h3 data-i18n="c4Title">Traducció paral·lela, assaig i formats oberts</h3>
+              <p data-i18n="c4Desc">
+                Tradueix bloc a bloc (CA ↔ ES ↔ EN), aixeca el text amb teleprompter sincronitzat, cronòmetre real i ocultació de rèpliques per memoritzar, i exporta en PDF teatral amb 5 portades, HTML d’actor, Word, Fountain o sobretítols SRT.
+              </p>
+            </div>
+            <div class="specimen-chips" aria-hidden="true">
+              <span class="sp-chip">PDF · 5 portades</span>
+              <span class="sp-chip">HTML actor</span>
+              <span class="sp-chip">Word (.docx)</span>
+              <span class="sp-chip">Fountain</span>
+              <span class="sp-chip">Sobretítols .SRT</span>
+              <span class="sp-chip">.taula.json</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: ORVANTE BORDERED TRUST / FREE SOFTWARE ARCHITECTURE PANEL -->
+    <section class="foss-section" id="lliure">
+      <div class="container">
+        <div class="foss-panel reveal">
+          <div>
+            <span class="section-index" data-i18n="fossIndex">03 // Privacitat i codi obert</span>
+            <h2 class="section-title" style="margin-top: 10px;">
+              <span data-i18n="fossTitle1">El text és teu.</span><br />
+              <span class="serif-accent" data-i18n="fossTitle2">El codi és de totes.</span>
+            </h2>
+            <p class="hero-lede" style="margin-top: 18px;" data-i18n="fossDesc">
+              Cap servidor propi llegeix els teus manuscrits: tot viu a l’IndexedDB del teu navegador i funciona fora de línia. Google Drive i Gemini API són 100 % opcionals amb la clau de cada usuari (BYOK). Publicat sota llicència MIT per estudiar, adaptar i millorar en comunitat.
+            </p>
+            <div class="foss-links">
+              <a href="./" class="btn-primary">
+                <span data-i18n="ctaOpenNow">Obrir Taula de dramaturg</span>
+                <span class="btn-arrow" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9L9 3M4.5 3H9v4.5"/></svg>
+                </span>
+              </a>
+              <a href="https://github.com/pepmaura/taula-de-dramaturg" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.92.58.11.79-.25.79-.56v-2.01c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 015.78 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.26 5.67.42.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.51 11.51 0 0023.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+                <span data-i18n="ctaGithub">Repositori a GitHub</span>
+              </a>
+              <a href="https://github.com/pepmaura/taula-de-dramaturg/issues" target="_blank" rel="noopener noreferrer" class="btn-secondary" data-i18n="ctaIssues">
+                Proposar millores
+              </a>
+            </div>
+          </div>
+
+          <div class="foss-stats">
+            <div class="stat-card">
+              <span class="stat-num">100%</span>
+              <span class="stat-lbl" data-i18n="stat1">Local-first al navegador (IndexedDB i mode fora de línia)</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-num">0 €</span>
+              <span class="stat-lbl" data-i18n="stat2">Sense subscripcions, comptes obligatoris ni formats tancats</span>
+            </div>
+            <div class="stat-card dark">
+              <span class="stat-num">MIT</span>
+              <span class="stat-lbl" data-i18n="stat3">Programari lliure obert a dramaturgs, sales i escoles</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Taula de dramaturg</strong> · <span data-i18n="footerLicense">Llicència MIT</span> · © 2026 Josep R. Cerdà (pepmaura)
+      </div>
+      <nav class="footer-nav" aria-label="Enllaços del peu">
+        <a href="./" data-i18n="footerApp">Obrir l’aplicació</a>
+        <a href="https://github.com/pepmaura/taula-de-dramaturg" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/pepmaura/taula-de-dramaturg/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" data-i18n="footerContrib">Guia de contribució</a>
+        <a href="./privacitat.html" data-i18n="footerPrivacy">Política de privacitat</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    const COPY = {
+      ca: {
+        docTitle: "Taula de dramaturg — Estudi d’escriptura teatral de programari lliure",
+        navHome: "Estudi",
+        navVideo: "Tutorial",
+        navModules: "Mòduls",
+        navOpen: "Codi lliure",
+        ctaOpen: "Obrir l’estudi",
+        badgeChip: "MIT · Programari lliure",
+        badgeText: "100 % local al navegador · Sense registre",
+        heroLine1: "Escriu teatre sense",
+        heroLine2: "barallar-te",
+        heroLineAccent: "amb els marges.",
+        heroLede: "Un estudi d’escriptura teatral en català, castellà i anglès que uneix manuscrit, repartiment, investigació, diagnòstic de ritme i mode assaig en un sol espai obert.",
+        ctaStart: "Començar a escriure",
+        ctaTutorial: "Veure el tutorial (1:48)",
+        meta1: "CA · ES · EN",
+        meta2: "7 temes harmònics",
+        meta3: "PWA + Chrome MV3",
+        videoHeader: "Recorregut guiat · Escriure una escena en directe (1:48)",
+        playOverlay: "Reproduir tutorial amb àudio",
+        ch1: "Escriptura en directe",
+        ch2: "Personatges i doblatge",
+        ch3: "Estructura i notes",
+        ch4: "Investigació i NotebookLM",
+        ch5: "Story Check i ritme",
+        ch6: "Bilingüe i mode assaig",
+        ch7: "Exportacions i MIT",
+        scrollCue: "DESPLAÇA PER LLEGIR ↓",
+        sheetRight: "OFICI DRAMATÚRGIC",
+        manifestoEyebrow: "01 // Per què existeix",
+        manifesto: "Creiem que una obra teatral es construeix amb ritme, subtext i arquitectura viva, no lluitant amb tabuladors. Cada escena demana llibertat per provar, descartar, traduir i portar el text directe a la taula d’assaig sense quedar mai presoner d’un format tancat.",
+        manifestoSub: "Pensat per a qui escriu, dirigeix i aixeca textos escènics. <em>Fet com a bé comú per a tota la comunitat teatral.</em>",
+        modIndex: "02 // Arquitectura de l’estudi",
+        modTitle1: "De la primera rèplica",
+        modTitle2: "a la nit d’estrena.",
+        c1Tag: "Escriptura · Ctrl+1..6",
+        c1Title: "Manuscrit àgil amb detecció de diàlegs",
+        c1Desc: "Escriu amb abreviatures ràpides (A:, M:) o importa un Word existent: l’editor reconeix els personatges, posa acotacions en cursiva, revisa l’ortotipografia i aplica format teatral europeu o anglosaxó.",
+        c2Tag: "Personatges · Estructura",
+        c2Title: "Reanomenat global, doblatge i descarts",
+        c2Desc: "Actualitza un nom a tota l’obra en un clic, calcula amb quants intèrprets mínims es pot representar el repartiment, dibuixa el mapa SVG de relacions i desa escenes dubtoses a la calaixera de descarts.",
+        c2Chip2: "4 papers → 2 intèrprets",
+        c2Chip3: "Calaixera de descarts",
+        c3Tag: "Investigació · Diagnòstic",
+        c3Title: "Quaderns NotebookLM, Story Check i ritme",
+        c3Desc: "Arxiva PDF, imatges i cites en local, vincula diversos quaderns de NotebookLM, avalua el conflicte amb Story Check, mesura el pols dramàtic i converteix #llum i #so en guió de regidoria CSV.",
+        c4Tag: "Bilingüe · Assaig · Exportació",
+        c4Title: "Traducció paral·lela, assaig i formats oberts",
+        c4Desc: "Tradueix bloc a bloc (CA ↔ ES ↔ EN), aixeca el text amb teleprompter sincronitzat, cronòmetre real i ocultació de rèpliques per memoritzar, i exporta en PDF teatral amb 5 portades, HTML d’actor, Word, Fountain o sobretítols SRT.",
+        fossIndex: "03 // Privacitat i codi obert",
+        fossTitle1: "El text és teu.",
+        fossTitle2: "El codi és de totes.",
+        fossDesc: "Cap servidor propi llegeix els teus manuscrits: tot viu a l’IndexedDB del teu navegador i funciona fora de línia. Google Drive i Gemini API són 100 % opcionals amb la clau de cada usuari (BYOK). Publicat sota llicència MIT per estudiar, adaptar i millorar en comunitat.",
+        ctaOpenNow: "Obrir Taula de dramaturg",
+        ctaGithub: "Repositori a GitHub",
+        ctaIssues: "Proposar millores",
+        stat1: "Local-first al navegador (IndexedDB i mode fora de línia)",
+        stat2: "Sense subscripcions, comptes obligatoris ni formats tancats",
+        stat3: "Programari lliure obert a dramaturgs, sales i escoles",
+        footerLicense: "Llicència MIT",
+        footerApp: "Obrir l’aplicació",
+        footerContrib: "Guia de contribució",
+        footerPrivacy: "Política de privacitat"
+      },
+      es: {
+        docTitle: "Taula de dramaturg — Estudio de escritura teatral de software libre",
+        navHome: "Estudio",
+        navVideo: "Tutorial",
+        navModules: "Módulos",
+        navOpen: "Código libre",
+        ctaOpen: "Abrir el estudio",
+        badgeChip: "MIT · Software libre",
+        badgeText: "100 % local en tu navegador · Sin registro",
+        heroLine1: "Escribe teatro sin",
+        heroLine2: "pelearte",
+        heroLineAccent: "con los márgenes.",
+        heroLede: "Un estudio de escritura teatral en catalán, castellano e inglés que une manuscrito, reparto, investigación, diagnóstico de ritmo y modo ensayo en un solo espacio abierto.",
+        ctaStart: "Empezar a escribir",
+        ctaTutorial: "Ver el tutorial (1:48)",
+        meta1: "CA · ES · EN",
+        meta2: "7 temas armónicos",
+        meta3: "PWA + Chrome MV3",
+        videoHeader: "Recorrido guiado · Escribir una escena en directo (1:48)",
+        playOverlay: "Reproducir tutorial con audio",
+        ch1: "Escritura en directo",
+        ch2: "Personajes y doblaje",
+        ch3: "Estructura y notas",
+        ch4: "Investigación y NotebookLM",
+        ch5: "Story Check y ritmo",
+        ch6: "Bilingüe y modo ensayo",
+        ch7: "Exportaciones y MIT",
+        scrollCue: "DESPLAZA PARA LEER ↓",
+        sheetRight: "OFICIO DRAMATÚRGICO",
+        manifestoEyebrow: "01 // Por qué existe",
+        manifesto: "Creemos que una obra teatral se construye con ritmo, subtexto y arquitectura viva, no luchando con tabuladores. Cada escena pide libertad para probar, descartar, traducir y llevar el texto directo a la mesa de ensayo sin quedar jamás prisionero de un formato cerrado.",
+        manifestoSub: "Pensado para quien escribe, dirige y levanta textos escénicos. <em>Hecho como bien común para toda la comunidad teatral.</em>",
+        modIndex: "02 // Arquitectura del estudio",
+        modTitle1: "De la primera réplica",
+        modTitle2: "a la noche de estreno.",
+        c1Tag: "Escritura · Ctrl+1..6",
+        c1Title: "Manuscrito ágil con detección de diálogos",
+        c1Desc: "Escribe con abreviaturas rápidas (A:, M:) o importa un Word existente: el editor reconoce personajes, pone acotaciones en cursiva, revisa la ortotipografía y aplica formato teatral europeo o anglosajón.",
+        c2Tag: "Personajes · Estructura",
+        c2Title: "Renombrado global, doblaje y descartes",
+        c2Desc: "Actualiza un nombre en toda la obra en un clic, calcula con cuántos intérpretes mínimos puede representarse el reparto, dibuja el mapa SVG de relaciones y guarda escenas dudosas en el cajón de descartes.",
+        c2Chip2: "4 papeles → 2 intérpretes",
+        c2Chip3: "Cajón de descartes",
+        c3Tag: "Investigación · Diagnóstico",
+        c3Title: "Cuadernos NotebookLM, Story Check y ritmo",
+        c3Desc: "Archiva PDF, imágenes y citas en local, vincula varios cuadernos de NotebookLM, evalúa el conflicto con Story Check, mide el pulso dramático y convierte #llum y #so en guion de regiduría CSV.",
+        c4Tag: "Bilingüe · Ensayo · Exportación",
+        c4Title: "Traducción paralela, ensayo y formatos abiertos",
+        c4Desc: "Traduce bloque a bloque (CA ↔ ES ↔ EN), levanta el texto con teleprompter sincronizado, cronómetro real y ocultación de réplicas para memorizar, y exporta en PDF teatral con 5 portadas, HTML de actor, Word, Fountain o sobretítulos SRT.",
+        fossIndex: "03 // Privacidad y código abierto",
+        fossTitle1: "El texto es tuyo.",
+        fossTitle2: "El código es de todas.",
+        fossDesc: "Ningún servidor propio lee tus manuscritos: todo vive en el IndexedDB de tu navegador y funciona sin conexión. Google Drive y Gemini API son 100 % opcionales con la clave de cada usuario (BYOK). Publicado bajo licencia MIT para estudiar, adaptar y mejorar en comunidad.",
+        ctaOpenNow: "Abrir Taula de dramaturg",
+        ctaGithub: "Repositorio en GitHub",
+        ctaIssues: "Proponer mejoras",
+        stat1: "Local-first en el navegador (IndexedDB y modo sin conexión)",
+        stat2: "Sin suscripciones, cuentas obligatorias ni formatos cerrados",
+        stat3: "Software libre abierto a dramaturgos, salas y escuelas",
+        footerLicense: "Licencia MIT",
+        footerApp: "Abrir la aplicación",
+        footerContrib: "Guía de contribución",
+        footerPrivacy: "Política de privacidad"
+      },
+      en: {
+        docTitle: "Taula de dramaturg — Open-source playwriting studio",
+        navHome: "Studio",
+        navVideo: "Tutorial",
+        navModules: "Modules",
+        navOpen: "Open source",
+        ctaOpen: "Open studio",
+        badgeChip: "MIT · Open source",
+        badgeText: "100% local in your browser · No account required",
+        heroLine1: "Write for the stage",
+        heroLine2: "without fighting",
+        heroLineAccent: "your margins.",
+        heroLede: "A playwriting studio in Catalan, Spanish and English uniting manuscript, cast doubling, research, dramatic rhythm diagnostics and rehearsal mode in one open workspace.",
+        ctaStart: "Start writing",
+        ctaTutorial: "Watch tutorial (1:48)",
+        meta1: "CA · ES · EN",
+        meta2: "7 harmonious themes",
+        meta3: "PWA + Chrome MV3",
+        videoHeader: "Guided walkthrough · Writing a scene live (1:48)",
+        playOverlay: "Play tutorial with audio",
+        ch1: "Live playwriting",
+        ch2: "Characters & doubling",
+        ch3: "Structure & notes",
+        ch4: "Research & NotebookLM",
+        ch5: "Story Check & rhythm",
+        ch6: "Bilingual & rehearsal",
+        ch7: "Open exports & MIT",
+        scrollCue: "SCROLL TO READ ↓",
+        sheetRight: "DRAMATURGICAL CRAFT",
+        manifestoEyebrow: "01 // Why it exists",
+        manifesto: "We believe a stage play is built from rhythm, subtext and living structure — not by wrestling with tab stops. Every scene needs the freedom to test, discard, translate and step straight onto the rehearsal table without ever being locked inside a proprietary format.",
+        manifestoSub: "Crafted for playwrights, directors and stagemakers. <em>Built as a free commons for the theater community.</em>",
+        modIndex: "02 // Studio architecture",
+        modTitle1: "From the opening line",
+        modTitle2: "to opening night.",
+        c1Tag: "Writing · Ctrl+1..6",
+        c1Title: "Fast manuscript editor with dialogue detection",
+        c1Desc: "Draft with quick shorthand cues (A:, M:) or import an existing Word file: the editor detects characters, formats stage directions in italics, checks orthotypography and supports European or Anglo conventions.",
+        c2Tag: "Characters · Structure",
+        c2Title: "Global rename, cast doubling and discards",
+        c2Desc: "Rename a character across the entire play in one click, compute the minimum cast size via non-overlapping scenes, map SVG relationships and park cut scenes in the discard drawer.",
+        c2Chip2: "4 roles → 2 actors",
+        c2Chip3: "Discard drawer",
+        c3Tag: "Research · Diagnostics",
+        c3Title: "NotebookLM links, Story Check and rhythm",
+        c3Desc: "Archive PDFs, images and quotes locally, attach multiple NotebookLM notebooks, test dramatic tension with Story Check, inspect pacing charts and turn #llum and #so tags into CSV stage cues.",
+        c4Tag: "Bilingual · Rehearsal · Export",
+        c4Title: "Parallel translation, rehearsal & open formats",
+        c4Desc: "Translate block by block (CA ↔ ES ↔ EN), rehearse with a speed-synced teleprompter, real stopwatch and hidden lines for memorization, and export to 5-style theatrical PDF, actor HTML, Word, Fountain or SRT surtitles.",
+        fossIndex: "03 // Privacy & free software",
+        fossTitle1: "The text is yours.",
+        fossTitle2: "The code belongs to all.",
+        fossDesc: "No server of ours ever sees your manuscripts: everything lives in your browser’s IndexedDB and works offline. Google Drive and Gemini API are 100% optional with your own key (BYOK). Released under the MIT License to use, study and improve together.",
+        ctaOpenNow: "Open Taula de dramaturg",
+        ctaGithub: "GitHub repository",
+        ctaIssues: "Suggest improvements",
+        stat1: "Local-first in your browser (IndexedDB & offline-ready)",
+        stat2: "Zero subscriptions, mandatory accounts or closed formats",
+        stat3: "MIT free software for playwrights, theaters & schools",
+        footerLicense: "MIT License",
+        footerApp: "Open web app",
+        footerContrib: "Contributing guide",
+        footerPrivacy: "Privacy policy"
+      }
+    };
+
+    const manifestoEl = document.getElementById("manifesto-words");
+    const manifestoSubEl = document.getElementById("manifesto-sub");
+    let wordSpans = [];
+
+    function buildManifestoWords(text) {
+      manifestoEl.innerHTML = "";
+      const words = text.split(/\s+/);
+      wordSpans = words.map((w, i) => {
+        const span = document.createElement("span");
+        span.className = "m-word";
+        span.textContent = w + (i < words.length - 1 ? " " : "");
+        manifestoEl.appendChild(span);
+        return span;
+      });
+      updateManifestoFill();
+    }
+
+    function updateManifestoFill() {
+      if (!wordSpans.length) return;
+      const rect = manifestoEl.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+      // Starts lighting when top enters 82% of viewport, completes when bottom reaches 42%
+      const start = vh * 0.84;
+      const end = vh * 0.28;
+      const progress = Math.max(0, Math.min(1, (start - rect.top) / Math.max(1, start - end)));
+      const exactIdx = progress * (wordSpans.length + 3);
+      for (let i = 0; i < wordSpans.length; i++) {
+        const diff = exactIdx - i;
+        if (diff >= 1.5) {
+          wordSpans[i].className = "m-word is-lit";
+        } else if (diff >= 0.3) {
+          wordSpans[i].className = "m-word is-half";
+        } else {
+          wordSpans[i].className = "m-word";
+        }
+      }
+    }
+
+    // Sliding pill navigation indicator
+    const navSeg = document.getElementById("pill-nav");
+    const navInd = document.getElementById("nav-indicator");
+    const navLinks = Array.from(document.querySelectorAll(".nav-link"));
+    let activeNavLink = navLinks[0];
+
+    function moveNavIndicator(target) {
+      if (!target || !navInd || window.innerWidth < 920) return;
+      navInd.style.width = target.offsetWidth + "px";
+      navInd.style.transform = `translateX(${target.offsetLeft - 5}px)`;
+      navLinks.forEach((l) => l.classList.toggle("is-active", l === target));
+    }
+
+    navLinks.forEach((link) => {
+      link.addEventListener("mouseenter", () => moveNavIndicator(link));
+      link.addEventListener("click", () => {
+        activeNavLink = link;
+        moveNavIndicator(link);
+      });
+    });
+    if (navSeg) {
+      navSeg.addEventListener("mouseleave", () => moveNavIndicator(activeNavLink));
+    }
+    window.addEventListener("resize", () => moveNavIndicator(activeNavLink));
+
+    // Language Switcher (CA default)
+    function setLanguage(lang) {
+      const dict = COPY[lang] || COPY.ca;
+      document.documentElement.lang = lang;
+      document.title = dict.docTitle;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const k = el.getAttribute("data-i18n");
+        if (dict[k]) el.textContent = dict[k];
+      });
+      manifestoSubEl.innerHTML = dict.manifestoSub;
+      buildManifestoWords(dict.manifesto);
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.lang === lang));
+      });
+      try { localStorage.setItem("taula_landing_lang", lang); } catch (_) {}
+      requestAnimationFrame(() => moveNavIndicator(activeNavLink));
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setLanguage(btn.dataset.lang));
+    });
+
+    const savedLang = (() => {
+      try { return localStorage.getItem("taula_landing_lang"); } catch (_) { return null; }
+    })();
+    setLanguage(savedLang && COPY[savedLang] ? savedLang : "ca");
+
+    // Video player + interactive chapter buttons
+    const video = document.getElementById("tutorial-video");
+    const overlay = document.getElementById("video-overlay");
+    const chapterBtns = Array.from(document.querySelectorAll(".chapter-btn"));
+
+    overlay.addEventListener("click", () => {
+      video.play();
+    });
+    document.getElementById("btn-watch").addEventListener("click", () => {
+      setTimeout(() => { video.play().catch(() => {}); }, 450);
+    });
+    video.addEventListener("play", () => overlay.classList.add("is-playing"));
+    video.addEventListener("pause", () => {
+      if (video.currentTime < 0.5 || video.ended) overlay.classList.remove("is-playing");
+    });
+
+    chapterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sec = Number(btn.dataset.seek || 0);
+        video.currentTime = sec;
+        video.play().catch(() => {});
+        chapterBtns.forEach((b) => b.classList.toggle("is-current", b === btn));
+      });
+    });
+
+    video.addEventListener("timeupdate", () => {
+      const t = video.currentTime;
+      let current = chapterBtns[0];
+      for (const b of chapterBtns) {
+        if (t >= Number(b.dataset.seek || 0)) current = b;
+      }
+      chapterBtns.forEach((b) => b.classList.toggle("is-current", b === current));
+    });
+
+    // Scroll reveals & active section observer
+    document.documentElement.classList.add("js-anim");
+    const revealEls = document.querySelectorAll(".reveal");
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("is-in");
+            io.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      revealEls.forEach((el) => io.observe(el));
+    } else {
+      revealEls.forEach((el) => el.classList.add("is-in"));
+    }
+
+    // Safety fallback: ensure hero items are visible within 2 frames
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        document.querySelectorAll(".hero .reveal").forEach((el) => el.classList.add("is-in"));
+        moveNavIndicator(activeNavLink);
+        updateManifestoFill();
+      });
+    });
+
+    window.addEventListener("scroll", updateManifestoFill, { passive: true });
+  </script>
+</body>
+</html>

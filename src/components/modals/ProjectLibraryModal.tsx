@@ -312,6 +312,14 @@ export function ProjectLibraryModal({ open, onClose }: ProjectLibraryModalProps)
         <span>{t.settingsFossTitle} · © 2026 Josep R. Cerdà (pepmaura)</span>
         <div className="flex flex-wrap gap-3">
           <a
+            href="./presentacio.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-[var(--accent)] hover:underline"
+          >
+            {t.landingTutorialLink}
+          </a>
+          <a
             href="https://github.com/pepmaura/taula-de-dramaturg"
             target="_blank"
             rel="noopener noreferrer"

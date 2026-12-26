@@ -20,9 +20,9 @@ self.addEventListener('activate', (event) => {
 // falls back to cache seamlessly when completely offline.
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  if (request.method !== 'GET') return;
+  if (request.method !== 'GET' || request.headers.has('range')) return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/') || url.pathname.includes('/video/')) return;
 
   event.respondWith(
     fetch(request)
