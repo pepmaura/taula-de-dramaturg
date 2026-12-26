@@ -63,15 +63,30 @@ export function App() {
             <p className="max-w-md text-xs text-[var(--text-secondary)]">
               {t.emptyLibraryDesc}
             </p>
-            <button
-              type="button"
-              onClick={() => setLibraryOpen(true)}
-              className="rounded-lg bg-[var(--accent)] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[var(--accent-hover)]"
-            >
-              {t.emptyLibraryBtn}
-            </button>
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setLibraryOpen(true)}
+                className="rounded-lg bg-[var(--accent)] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[var(--accent-hover)]"
+              >
+                {t.emptyLibraryBtn}
+              </button>
+              <a
+                href="./presentacio.html#tutorial"
+                className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-panel)] px-4 py-2.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent)]"
+              >
+                {t.watchTutorialBtn}
+              </a>
+            </div>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-[11px] text-[var(--text-muted)]">
               <span>{t.settingsFossTitle}</span>
+              <span>·</span>
+              <a
+                href="./presentacio.html"
+                className="font-medium text-[var(--accent)] hover:underline"
+              >
+                {t.landingTutorialLink}
+              </a>
               <span>·</span>
               <a
                 href="https://github.com/pepmaura/taula-de-dramaturg"

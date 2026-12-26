@@ -386,6 +386,12 @@ export function SettingsSyncModal({ open, onClose }: SettingsSyncModalProps) {
             <p className="mt-0.5">{t.settingsFossDesc}</p>
             <div className="mt-2 flex flex-wrap gap-3">
               <a
+                href="./presentacio.html#tutorial"
+                className="inline-flex items-center gap-1 font-semibold text-[var(--accent)] hover:underline"
+              >
+                {t.landingTutorialLink} <ExternalLink className="h-3 w-3" />
+              </a>
+              <a
                 href="https://github.com/pepmaura/taula-de-dramaturg"
                 target="_blank"
                 rel="noopener noreferrer"

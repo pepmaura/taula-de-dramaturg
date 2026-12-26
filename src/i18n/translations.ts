@@ -110,6 +110,8 @@ const ca = {
   settingsFossIssues: 'Informar d’error / propostes',
   settingsFossLicense: 'Llicència MIT',
   landingTutorialLink: 'Presentació i tutorial',
+  tutorialBtn: 'Tutorial',
+  watchTutorialBtn: 'Veure el tutorial',
 
   // Library Modal
   libraryModalTitle: 'Biblioteca de projectes — Taula de dramaturg',
@@ -335,6 +337,8 @@ const es: typeof ca = {
   settingsFossIssues: 'Informar de error / propuestas',
   settingsFossLicense: 'Licencia MIT',
   landingTutorialLink: 'Presentación y tutorial',
+  tutorialBtn: 'Tutorial',
+  watchTutorialBtn: 'Ver el tutorial',
 
   // Library Modal
   libraryModalTitle: 'Biblioteca de proyectos — Taula de dramaturg',
@@ -560,6 +564,8 @@ const en: typeof ca = {
   settingsFossIssues: 'Report bug / ideas',
   settingsFossLicense: 'MIT License',
   landingTutorialLink: 'Overview & tutorial',
+  tutorialBtn: 'Tutorial',
+  watchTutorialBtn: 'Watch tutorial',
 
   // Library Modal
   libraryModalTitle: 'Project library — Taula de dramaturg',

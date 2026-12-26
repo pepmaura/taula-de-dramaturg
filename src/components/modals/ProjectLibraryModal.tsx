@@ -312,9 +312,7 @@ export function ProjectLibraryModal({ open, onClose }: ProjectLibraryModalProps)
         <span>{t.settingsFossTitle} · © 2026 Josep R. Cerdà (pepmaura)</span>
         <div className="flex flex-wrap gap-3">
           <a
-            href="./presentacio.html"
-            target="_blank"
-            rel="noopener noreferrer"
+            href="./presentacio.html#tutorial"
             className="font-semibold text-[var(--accent)] hover:underline"
           >
             {t.landingTutorialLink}

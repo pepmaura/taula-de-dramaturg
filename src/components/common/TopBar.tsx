@@ -85,12 +85,16 @@ export function TopBar({ onOpenLibrary, onOpenExport, onOpenSettings }: TopBarPr
           <span className="hidden xl:inline">{t.library}</span>
         </button>
 
-        <div className="flex items-center gap-1.5 pl-1">
+        <a
+          href="./presentacio.html"
+          title={t.landingTutorialLink}
+          className="flex items-center gap-1.5 rounded-md px-1.5 py-1 transition-colors hover:bg-[var(--bg-panel-hover)]"
+        >
           <Feather className="h-4 w-4 text-[var(--accent)]" />
           <span className="hidden text-xs font-semibold tracking-wide text-[var(--text-secondary)] lg:inline">
             Taula de dramaturg
           </span>
-        </div>
+        </a>
 
         {activePlay && (
           <button
@@ -190,14 +194,13 @@ export function TopBar({ onOpenLibrary, onOpenExport, onOpenSettings }: TopBarPr
         </button>
 
         <a
-          href="./presentacio.html"
-          target="_blank"
-          rel="noopener noreferrer"
+          href="./presentacio.html#tutorial"
           title={t.landingTutorialLink}
           aria-label={t.landingTutorialLink}
-          className="rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-panel-hover)] hover:text-[var(--text-primary)]"
+          className="flex shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-2 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text-primary)] sm:px-2.5"
         >
-          <CircleHelp className="h-4 w-4" />
+          <CircleHelp className="h-3.5 w-3.5 text-[var(--accent)]" />
+          <span className="hidden sm:inline">{t.tutorialBtn}</span>
         </a>
 
         <a
