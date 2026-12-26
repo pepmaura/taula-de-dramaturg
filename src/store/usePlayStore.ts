@@ -27,6 +27,7 @@ import type {
   Character,
   DraftPhase,
   GoogleUserProfile,
+  LanguageCode,
   NoteCategory,
   NoteItem,
   Play,
@@ -95,8 +96,8 @@ interface PlayStoreState {
   deleteBlock: (sceneId: string, blockId: string) => void;
   discardBlock: (sceneId: string, blockId: string) => void;
   reorderBlocksInScene: (sceneId: string, fromIdx: number, toIdx: number) => void;
-  setTranslationForBlock: (lang: 'es' | 'en', blockId: string, text: string) => void;
-  setTranslationsBulk: (lang: 'es' | 'en', map: Record<string, string>) => void;
+  setTranslationForBlock: (lang: LanguageCode, blockId: string, text: string) => void;
+  setTranslationsBulk: (lang: LanguageCode, map: Record<string, string>) => void;
 
   // Characters
   addCharacter: (name: string, roleSubtitle?: string) => Character;
@@ -925,7 +926,8 @@ export const usePlayStore = create<PlayStoreState>((set, get) => ({
   setTranslationForBlock: (lang, blockId, text) => {
     get().updateActivePlay((play) => {
       if (!play.translations) play.translations = { es: {}, en: {} };
-      play.translations[lang][blockId] = text;
+      if (!play.translations[lang]) play.translations[lang] = {};
+      play.translations[lang]![blockId] = text;
       return play;
     });
   },
@@ -933,7 +935,7 @@ export const usePlayStore = create<PlayStoreState>((set, get) => ({
   setTranslationsBulk: (lang, map) => {
     get().updateActivePlay((play) => {
       if (!play.translations) play.translations = { es: {}, en: {} };
-      play.translations[lang] = { ...play.translations[lang], ...map };
+      play.translations[lang] = { ...(play.translations[lang] || {}), ...map };
       return play;
     });
   },

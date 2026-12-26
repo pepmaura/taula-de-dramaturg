@@ -1,7 +1,7 @@
 import { FALLBACK_GEMINI_MODEL, normalizeGeminiModel } from '../data/db';
 import type { AppSettings, LanguageCode, ScriptBlock } from '../types/play';
 
-export type TargetTranslationLang = 'es' | 'en';
+export type TargetTranslationLang = LanguageCode;
 
 interface ChromeTranslatorGlobal {
   availability?: (opts: { sourceLanguage: string; targetLanguage: string }) => Promise<string>;

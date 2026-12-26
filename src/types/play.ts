@@ -166,7 +166,8 @@ export interface TypographyConfig {
 }
 
 export interface TranslationStore {
-  es: Record<string, string>; // blockId -> translated text
+  ca?: Record<string, string>; // blockId -> translated text
+  es: Record<string, string>;
   en: Record<string, string>;
 }
 

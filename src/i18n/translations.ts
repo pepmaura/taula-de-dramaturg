@@ -166,6 +166,14 @@ const ca = {
   blockDialogue: 'Diàleg (Ctrl+4)',
   blockAside: 'Apart (Ctrl+5)',
   blockDidascalia: 'Didascàlia (Ctrl+6)',
+  langNameCa: 'Català',
+  langNameEs: 'Castellà',
+  langNameEn: 'Anglès',
+  langOriginalSuffix: 'original',
+  langTranslationSuffix: 'traducció',
+  bilingualTitle: 'Edició bilingüe paral·lela:',
+  bilingualTranslateAll: 'Traduir tota l’escena automàticament',
+  bilingualTranslating: 'Traduint escena...',
 
   // Rehearsal Mode
   rehearsalBadge: 'MODE ASSAIG',
@@ -376,6 +384,14 @@ const es: typeof ca = {
   blockDialogue: 'Diálogo (Ctrl+4)',
   blockAside: 'Aparte (Ctrl+5)',
   blockDidascalia: 'Didascalia (Ctrl+6)',
+  langNameCa: 'Catalán',
+  langNameEs: 'Castellano',
+  langNameEn: 'Inglés',
+  langOriginalSuffix: 'original',
+  langTranslationSuffix: 'traducción',
+  bilingualTitle: 'Edición bilingüe paralela:',
+  bilingualTranslateAll: 'Traducir toda la escena automáticamente',
+  bilingualTranslating: 'Traduciendo escena...',
 
   // Rehearsal Mode
   rehearsalBadge: 'MODO ENSAYO',
@@ -586,6 +602,14 @@ const en: typeof ca = {
   blockDialogue: 'Dialogue (Ctrl+4)',
   blockAside: 'Aside (Ctrl+5)',
   blockDidascalia: 'Parenthetical (Ctrl+6)',
+  langNameCa: 'Catalan',
+  langNameEs: 'Spanish',
+  langNameEn: 'English',
+  langOriginalSuffix: 'original',
+  langTranslationSuffix: 'translation',
+  bilingualTitle: 'Parallel bilingual editing:',
+  bilingualTranslateAll: 'Translate entire scene automatically',
+  bilingualTranslating: 'Translating scene...',
 
   // Rehearsal Mode
   rehearsalBadge: 'REHEARSAL MODE',
@@ -648,6 +672,12 @@ export function getTranslations(lang: LanguageCode): TranslationDict {
 export function useT(): { t: TranslationDict; lang: LanguageCode } {
   const lang = usePlayStore((s) => s.settings.uiLanguage || 'ca');
   return { t: getTranslations(lang), lang };
+}
+
+export function getLangDisplayName(code: LanguageCode, t: TranslationDict): string {
+  if (code === 'es') return t.langNameEs;
+  if (code === 'en') return t.langNameEn;
+  return t.langNameCa;
 }
 
 export function getThemeLabel(

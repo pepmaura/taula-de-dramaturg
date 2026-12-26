@@ -39,7 +39,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import { useT } from '../../i18n/translations';
+import { getLangDisplayName, useT } from '../../i18n/translations';
 import { usePlayStore } from '../../store/usePlayStore';
 import type { BlockType } from '../../types/play';
 import { estimateSceneSeconds, formatDuration, getPlayWordCount, getSceneWordCount } from '../../utils/analytics';
@@ -67,7 +67,7 @@ interface SpeechRecognitionLike {
 }
 
 export function ScriptEditorView() {
-  const { t } = useT();
+  const { t, lang } = useT();
   const play = usePlayStore((s) => s.plays.find((p) => p.id === s.activePlayId));
   const activeSceneId = usePlayStore((s) => s.activeSceneId);
   const highlightedBlockId = usePlayStore((s) => s.highlightedBlockId);
@@ -541,27 +541,26 @@ export function ScriptEditorView() {
             </button>
 
             <div className="flex items-center overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-panel)]">
-              <button
-                type="button"
-                onClick={() => setBilingualLang(bilingualLang === 'es' ? null : 'es')}
-                className={`flex items-center gap-1 px-2.5 py-1 text-xs ${
-                  bilingualLang === 'es' ? 'bg-[var(--accent)] text-white' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-                title="Obrir edició paral·lela en castellà"
-              >
-                <Languages className="h-3.5 w-3.5" />
-                CA ↔ ES
-              </button>
-              <button
-                type="button"
-                onClick={() => setBilingualLang(bilingualLang === 'en' ? null : 'en')}
-                className={`border-l border-[var(--border-subtle)] px-2.5 py-1 text-xs ${
-                  bilingualLang === 'en' ? 'bg-[var(--accent)] text-white' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-                title="Obrir edició paral·lela en anglès"
-              >
-                CA ↔ EN
-              </button>
+              {(['ca', 'es', 'en'] as const)
+                .filter((code) => code !== lang)
+                .map((targetCode, idx) => (
+                  <button
+                    key={targetCode}
+                    type="button"
+                    onClick={() => setBilingualLang(bilingualLang === targetCode ? null : targetCode)}
+                    className={`flex items-center gap-1 px-2.5 py-1 text-xs ${
+                      idx > 0 ? 'border-l border-[var(--border-subtle)]' : ''
+                    } ${
+                      bilingualLang === targetCode
+                        ? 'bg-[var(--accent)] text-white'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    }`}
+                    title={`${t.bilingualTitle} ${getLangDisplayName(lang, t)} ↔ ${getLangDisplayName(targetCode, t)}`}
+                  >
+                    {idx === 0 && <Languages className="h-3.5 w-3.5" />}
+                    {lang.toUpperCase()} ↔ {targetCode.toUpperCase()}
+                  </button>
+                ))}
             </div>
 
             <button
@@ -680,8 +679,8 @@ export function ScriptEditorView() {
           {bilingualLang && (
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-3 py-1.5 text-xs">
               <span className="font-medium text-[var(--text-primary)]">
-                Edició bilingüe paral·lela: <strong>Català</strong> ↔{' '}
-                <strong>{bilingualLang === 'es' ? 'Castellà' : 'Anglès'}</strong>
+                {t.bilingualTitle} <strong>{getLangDisplayName(play.language, t)}</strong> ↔{' '}
+                <strong>{getLangDisplayName(bilingualLang, t)}</strong>
               </span>
               <div className="flex items-center gap-2">
                 <button
@@ -691,7 +690,7 @@ export function ScriptEditorView() {
                   className="flex items-center gap-1 rounded-md bg-[var(--accent)] px-2.5 py-1 font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-50"
                 >
                   <Sparkles className="h-3.5 w-3.5" />
-                  {translating ? 'Traduint escena...' : 'Traduir tota l’escena automàticament'}
+                  {translating ? t.bilingualTranslating : t.bilingualTranslateAll}
                 </button>
                 <button
                   type="button"

@@ -13,7 +13,7 @@ import {
   RotateCcw,
   Save,
 } from 'lucide-react';
-import { useT } from '../../i18n/translations';
+import { getLangDisplayName, useT } from '../../i18n/translations';
 import { usePlayStore } from '../../store/usePlayStore';
 import type { LanguageCode } from '../../types/play';
 import {
@@ -352,9 +352,15 @@ export function RehearsalModeView() {
               onChange={(e) => setReadLang(e.target.value as LanguageCode)}
               className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-2 py-1 text-[11px] text-[var(--text-primary)]"
             >
-              <option value="ca">Català (original)</option>
-              <option value="es">Castellà (traducció)</option>
-              <option value="en">Anglès (traducció)</option>
+              <option value="ca">
+                {t.langNameCa} ({play.language === 'ca' ? t.langOriginalSuffix : t.langTranslationSuffix})
+              </option>
+              <option value="es">
+                {t.langNameEs} ({play.language === 'es' ? t.langOriginalSuffix : t.langTranslationSuffix})
+              </option>
+              <option value="en">
+                {t.langNameEn} ({play.language === 'en' ? t.langOriginalSuffix : t.langTranslationSuffix})
+              </option>
             </select>
           </div>
 
@@ -415,7 +421,7 @@ export function RehearsalModeView() {
             <span>
               {play.title} · {act.title} · {scene.title}
             </span>
-            <span>{readLang === 'ca' ? 'Català' : readLang === 'es' ? 'Castellà' : 'Anglès'}</span>
+            <span>{getLangDisplayName(readLang, t)}</span>
           </div>
 
           <div
