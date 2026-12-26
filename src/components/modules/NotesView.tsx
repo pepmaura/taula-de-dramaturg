@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Check, MapPin, Plus, Trash2 } from 'lucide-react';
+import { useT } from '../../i18n/translations';
 import { NOTE_CATEGORY_META, usePlayStore } from '../../store/usePlayStore';
 import type { NoteCategory } from '../../types/play';
 
 export function NotesView() {
+  const { t } = useT();
   const play = usePlayStore((s) => s.plays.find((p) => p.id === s.activePlayId));
   const addNote = usePlayStore((s) => s.addNote);
   const updateNote = usePlayStore((s) => s.updateNote);
@@ -42,7 +44,7 @@ export function NotesView() {
       <div className="mx-auto max-w-5xl space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-xl font-bold text-[var(--text-primary)]">Quadern de notes</h2>
+            <h2 className="text-xl font-bold text-[var(--text-primary)]">{t.notesTitle}</h2>
             <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
               Filtra totes les notes de direcció, ritme, escenografia i repartiment abans d’un passi o una reescriptura.
             </p>

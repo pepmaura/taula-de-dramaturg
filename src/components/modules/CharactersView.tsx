@@ -2,11 +2,13 @@ import { useMemo, useState } from 'react';
 import { GitFork, Grid3X3, Play, Plus, RefreshCcw, Trash2, Users, Volume2 } from 'lucide-react';
 import { CHARACTER_COLORS } from '../../data/templates';
 import { fetchNeuralAudioUrl, getVoicesForLanguage, NEURAL_VOICES, resolveCharacterVoiceId } from '../../services/ttsService';
+import { useT } from '../../i18n/translations';
 import { usePlayStore } from '../../store/usePlayStore';
 import type { CharacterRelationship } from '../../types/play';
 import { computeCastingDoubling, computeCharacterStats, makeMonogram } from '../../utils/analytics';
 
 export function CharactersView() {
+  const { t } = useT();
   const play = usePlayStore((s) => s.plays.find((p) => p.id === s.activePlayId));
   const addCharacter = usePlayStore((s) => s.addCharacter);
   const updateCharacter = usePlayStore((s) => s.updateCharacter);
@@ -64,7 +66,7 @@ export function CharactersView() {
         {/* Header & Subtabs */}
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-xl font-bold text-[var(--text-primary)]">Dramatis personae i repartiment</h2>
+            <h2 className="text-xl font-bold text-[var(--text-primary)]">{t.charactersTitle}</h2>
             <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
               {play.characters.length} personatges registrats · Mínim d’intèrprets recomanat:{' '}
               <strong className="text-[var(--accent)]">{casting?.minActors ?? 0}</strong> (amb marge de {costumeBuffer} escena per canvi de vestuari).

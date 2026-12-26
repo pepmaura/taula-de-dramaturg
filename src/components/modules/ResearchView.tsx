@@ -21,11 +21,13 @@ import {
   NOTEBOOK_STUDIO_PRESETS,
   resolveNotebookState,
 } from '../../services/geminiNotebook';
+import { useT } from '../../i18n/translations';
 import { usePlayStore } from '../../store/usePlayStore';
 import type { ExternalNotebookLink, PlayNotebookState, ResearchItem } from '../../types/play';
 import { buildPlainNoteDocxBlob, buildResearchBundleDocxBlob } from '../../utils/exporters';
 
 export function ResearchView() {
+  const { t } = useT();
   const play = usePlayStore((s) => s.plays.find((p) => p.id === s.activePlayId));
   const activeSceneId = usePlayStore((s) => s.activeSceneId);
   const settings = usePlayStore((s) => s.settings);
@@ -213,7 +215,7 @@ export function ResearchView() {
         <div className="border-b border-[var(--border-subtle)] p-4">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-bold text-[var(--text-primary)]">Fonts d’investigació</h2>
+              <h2 className="text-sm font-bold text-[var(--text-primary)]">{t.researchSourcesTitle}</h2>
               <p className="text-[11px] text-[var(--text-muted)]">
                 Marca les fonts actives per al Quadern Gemini ({totalActiveSources} seleccionades).
               </p>
@@ -435,7 +437,7 @@ export function ResearchView() {
         <div className="space-y-2 border-t border-[var(--border-subtle)] bg-[var(--bg-panel)] p-3 text-xs">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold tracking-wider text-[var(--text-muted)] uppercase">
-              Quaderns NotebookLM
+              {t.researchNotebooksLabel}
             </span>
             <a
               href="https://notebooklm.google.com/"
@@ -443,7 +445,7 @@ export function ResearchView() {
               rel="noreferrer"
               className="flex items-center gap-1 text-[11px] font-semibold text-[var(--accent)] hover:underline"
             >
-              Obrir NotebookLM <ExternalLink className="h-3 w-3" />
+              {t.researchOpenNotebookLM} <ExternalLink className="h-3 w-3" />
             </a>
           </div>
 
@@ -541,7 +543,7 @@ export function ResearchView() {
                       className="flex shrink-0 items-center gap-1 rounded-lg bg-[var(--accent)] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-45"
                     >
                       <Plus className="h-3 w-3" />
-                      Adjuntar
+                      {t.researchAttachBtn}
                     </button>
                   </div>
                 </form>
@@ -556,7 +558,7 @@ export function ResearchView() {
             className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-sky-600 py-1.5 text-[11px] font-semibold text-white hover:bg-sky-500 disabled:opacity-55"
           >
             {syncingBundle ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Cloud className="h-3.5 w-3.5" />}
-            Exportar fonts + manuscrit a Google Docs
+            {t.researchExportDocsBtn}
           </button>
         </div>
       </aside>
@@ -570,7 +572,7 @@ export function ResearchView() {
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-[var(--accent)]" />
                 <h2 className="text-base font-bold text-[var(--text-primary)]">
-                  Quadern d’investigació Gemini
+                  {t.researchNotebookTitle}
                 </h2>
                 <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent)]">
                   {totalActiveSources} {totalActiveSources === 1 ? 'font activa' : 'fonts actives'}

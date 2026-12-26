@@ -28,6 +28,7 @@ import {
   RotateCcw,
   Trash2,
 } from 'lucide-react';
+import { useT } from '../../i18n/translations';
 import { usePlayStore } from '../../store/usePlayStore';
 import type { Act, Character, Scene } from '../../types/play';
 import { estimateScenePages, estimateSceneSeconds, formatDuration, getSceneWordCount } from '../../utils/analytics';
@@ -356,6 +357,7 @@ function DroppableActSection({
 }
 
 export function StructureView() {
+  const { t } = useT();
   const play = usePlayStore((s) => s.plays.find((p) => p.id === s.activePlayId));
   const addAct = usePlayStore((s) => s.addAct);
   const renameAct = usePlayStore((s) => s.renameAct);
@@ -454,7 +456,7 @@ export function StructureView() {
         {/* Header */}
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-xl font-bold text-[var(--text-primary)]">Estructura i tauler d’escenes</h2>
+            <h2 className="text-xl font-bold text-[var(--text-primary)]">{t.structureTitle}</h2>
             <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
               {play.acts.length} {play.acts.length === 1 ? 'acte' : 'actes'} · {totalScenes}{' '}
               {totalScenes === 1 ? 'escena' : 'escenes'} · Durada estimada total:{' '}

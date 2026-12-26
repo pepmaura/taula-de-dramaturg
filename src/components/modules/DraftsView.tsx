@@ -10,6 +10,7 @@ import {
   RotateCcw,
   Trash2,
 } from 'lucide-react';
+import { useT } from '../../i18n/translations';
 import { usePlayStore } from '../../store/usePlayStore';
 import type { DraftPhase } from '../../types/play';
 import { comparePlays } from '../../utils/diffEngine';
@@ -25,6 +26,7 @@ const PHASE_TAGS: Array<{ id: DraftPhase['phaseTag']; label: string; color: stri
 ];
 
 export function DraftsView() {
+  const { t } = useT();
   const play = usePlayStore((s) => s.plays.find((p) => p.id === s.activePlayId));
   const drafts = usePlayStore((s) => s.drafts);
   const createDraftPhase = usePlayStore((s) => s.createDraftPhase);
@@ -74,7 +76,7 @@ export function DraftsView() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="text-xl font-bold text-[var(--text-primary)]">
-              Esborranys, còpies i fases de reescriptura
+              {t.draftsTitle}
             </h2>
             <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
               Fixa fites immutables de cada fase de reescriptura, compara canvis línia a línia o crea còpies independents de l’obra.

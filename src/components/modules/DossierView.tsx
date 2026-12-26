@@ -15,6 +15,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { generateDossierDraftWithGemini } from '../../services/geminiNotebook';
+import { useT } from '../../i18n/translations';
 import { usePlayStore } from '../../store/usePlayStore';
 import type { CoverConfig } from '../../types/play';
 import { computeRhythmInsights } from '../../utils/analytics';
@@ -29,6 +30,7 @@ import {
 import { CUE_META, exportCuesToCSV, extractProductionCues } from '../../utils/productionCues';
 
 export function DossierView() {
+  const { t } = useT();
   const play = usePlayStore((s) => s.plays.find((p) => p.id === s.activePlayId));
   const updateActivePlay = usePlayStore((s) => s.updateActivePlay);
   const setActiveScene = usePlayStore((s) => s.setActiveScene);
@@ -122,7 +124,7 @@ export function DossierView() {
         {/* Header */}
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-xl font-bold text-[var(--text-primary)]">Portada, fitxa, diagnòstic, ritme i regidoria</h2>
+            <h2 className="text-xl font-bold text-[var(--text-primary)]">{t.dossierTitle}</h2>
             <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
               Dissenya la portada de l’obra, completa el dossier dramatúrgic i revisa el ritme i el guió tècnic.
             </p>
@@ -588,9 +590,9 @@ export function DossierView() {
           <div className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-6 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] p-3.5">
               <div className="space-y-0.5">
-                <div className="font-semibold text-[var(--text-primary)]">Esborrany automàtic de la fitxa (opcional)</div>
+                <div className="font-semibold text-[var(--text-primary)]">{t.dossierAutoDraftTitle}</div>
                 <p className="text-[11px] text-[var(--text-secondary)]">
-                  Usa la teva clau API de Gemini per redactar una primera proposta a partir del manuscrit. Tot el text queda editable.
+                  {t.dossierAutoDraftDesc}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3">
@@ -600,7 +602,7 @@ export function DossierView() {
                     checked={overwriteExisting}
                     onChange={(e) => setOverwriteExisting(e.target.checked)}
                   />
-                  Sobreescriure camps ja escrits
+                  {t.dossierOverwrite}
                 </label>
                 <button
                   type="button"
@@ -647,11 +649,11 @@ export function DossierView() {
                 >
                   {generatingDraft ? (
                     <>
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" /> Generant...
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" /> {t.dossierGenerating}
                     </>
                   ) : (
                     <>
-                      <Sparkles className="h-3.5 w-3.5" /> Generar esborrany
+                      <Sparkles className="h-3.5 w-3.5" /> {t.dossierGenerateDraft}
                     </>
                   )}
                 </button>

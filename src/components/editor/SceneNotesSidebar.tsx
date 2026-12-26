@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Plus, X, MapPin } from 'lucide-react';
+import { useT } from '../../i18n/translations';
 import { NOTE_CATEGORY_META, usePlayStore } from '../../store/usePlayStore';
 import type { NoteCategory } from '../../types/play';
 
@@ -16,6 +17,7 @@ export function SceneNotesSidebar({
   draftNoteForBlockId,
   onClearDraftBlock,
 }: SceneNotesSidebarProps) {
+  const { t } = useT();
   const play = usePlayStore((s) => s.plays.find((p) => p.id === s.activePlayId));
   const addNote = usePlayStore((s) => s.addNote);
   const deleteNote = usePlayStore((s) => s.deleteNote);
@@ -52,12 +54,12 @@ export function SceneNotesSidebar({
     <aside className="no-print flex w-72 shrink-0 flex-col border-l border-[var(--border-subtle)] bg-[var(--bg-sidebar)]">
       <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3">
         <span className="text-[11px] font-semibold tracking-widest text-[var(--text-muted)] uppercase">
-          NOTES D’ESCENA
+          {t.notesHeader}
         </span>
         <button
           type="button"
           onClick={() => setIsAdding((v) => !v)}
-          title="Afegir nota"
+          title={t.notesAdd}
           className="rounded-md border border-[var(--border-strong)] p-1 text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
         >
           <Plus className="h-3.5 w-3.5" />
@@ -72,7 +74,7 @@ export function SceneNotesSidebar({
           >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-semibold text-[var(--accent)]">
-                {draftNoteForBlockId ? 'Nota ancorada a rèplica' : 'Nova nota d’escena'}
+                {draftNoteForBlockId ? t.notesAnchored : t.notesNew}
               </span>
               <button
                 type="button"

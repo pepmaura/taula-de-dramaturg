@@ -12,9 +12,11 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import { useT } from '../../i18n/translations';
 import { usePlayStore } from '../../store/usePlayStore';
 
 export function StructureSidebar() {
+  const { t } = useT();
   const plays = usePlayStore((s) => s.plays);
   const activePlayId = usePlayStore((s) => s.activePlayId);
   const activeSceneId = usePlayStore((s) => s.activeSceneId);
@@ -66,7 +68,7 @@ export function StructureSidebar() {
       <div className="flex items-start justify-between border-b border-[var(--border-subtle)] px-4 py-3">
         <div className="min-w-0">
           <div className="text-[10px] font-semibold tracking-widest text-[var(--text-muted)] uppercase">
-            PROJECTE
+            {t.sidebarProject}
           </div>
           <div className="mt-0.5 truncate text-sm font-semibold text-[var(--text-primary)]">{play.title}</div>
           <div className="mt-0.5 truncate text-[11px] text-[var(--accent)]">{play.currentPhaseLabel}</div>
@@ -74,7 +76,7 @@ export function StructureSidebar() {
         <button
           type="button"
           onClick={() => setCollapsed(true)}
-          title="Amagar barra lateral"
+          title={t.sidebarHide}
           className="rounded-md p-1 text-[var(--text-muted)] hover:bg-[var(--bg-panel-hover)] hover:text-[var(--text-primary)]"
         >
           <ChevronLeft className="h-4 w-4" />
@@ -120,7 +122,7 @@ export function StructureSidebar() {
             className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-panel-hover)] hover:text-[var(--text-primary)]"
           >
             <FileText className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-            <span>Portada i fitxa</span>
+            <span>{t.sidebarDossier}</span>
           </button>
           <button
             type="button"
@@ -139,7 +141,7 @@ export function StructureSidebar() {
             className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-panel-hover)] hover:text-[var(--text-primary)]"
           >
             <Sparkles className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-            <span>Escenari i regidoria</span>
+            <span>{t.sidebarStage}</span>
           </button>
         </div>
 

@@ -14,6 +14,7 @@ import {
   Settings,
 } from 'lucide-react';
 import { THEME_OPTIONS } from '../../data/themes';
+import { getThemeLabel, UI_LANGUAGE_OPTIONS, useT } from '../../i18n/translations';
 import { usePlayStore } from '../../store/usePlayStore';
 import type { ActiveModule } from '../../types/play';
 
@@ -23,17 +24,17 @@ interface TopBarProps {
   onOpenSettings: () => void;
 }
 
-const MODULE_TABS: Array<{ id: ActiveModule; label: string }> = [
-  { id: 'escriptura', label: 'Escriptura' },
-  { id: 'estructura', label: 'Estructura' },
-  { id: 'personatges', label: 'Personatges' },
-  { id: 'notes', label: 'Notes' },
-  { id: 'investigacio', label: 'Investigació' },
-  { id: 'fitxa', label: 'Portada i fitxa' },
-  { id: 'esborranys', label: 'Esborranys' },
-];
-
 export function TopBar({ onOpenLibrary, onOpenExport, onOpenSettings }: TopBarProps) {
+  const { t, lang } = useT();
+  const moduleTabs: Array<{ id: ActiveModule; label: string }> = [
+    { id: 'escriptura', label: t.tabWrite },
+    { id: 'estructura', label: t.tabStructure },
+    { id: 'personatges', label: t.tabCharacters },
+    { id: 'notes', label: t.tabNotes },
+    { id: 'investigacio', label: t.tabResearch },
+    { id: 'fitxa', label: t.tabDossier },
+    { id: 'esborranys', label: t.tabDrafts },
+  ];
   const plays = usePlayStore((s) => s.plays);
   const activePlayId = usePlayStore((s) => s.activePlayId);
   const activeModule = usePlayStore((s) => s.activeModule);
@@ -75,11 +76,11 @@ export function TopBar({ onOpenLibrary, onOpenExport, onOpenSettings }: TopBarPr
         <button
           type="button"
           onClick={onOpenLibrary}
-          title="Biblioteca de projectes"
+          title={t.libraryTooltip}
           className="flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent)]"
         >
           <FolderKanban className="h-3.5 w-3.5 text-[var(--accent)]" />
-          <span className="hidden xl:inline">Biblioteca</span>
+          <span className="hidden xl:inline">{t.library}</span>
         </button>
 
         <div className="flex items-center gap-1.5 pl-1">
@@ -121,8 +122,8 @@ export function TopBar({ onOpenLibrary, onOpenExport, onOpenSettings }: TopBarPr
       </div>
 
       {/* Center: Main Module Tabs */}
-      <nav aria-label="Mòduls principals" className="order-3 flex w-full min-w-0 items-center gap-0.5 overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] p-1 lg:order-none lg:w-auto">
-        {MODULE_TABS.map((tab) => {
+      <nav aria-label={t.modulesNavAria} className="order-3 flex w-full min-w-0 items-center gap-0.5 overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] p-1 lg:order-none lg:w-auto">
+        {moduleTabs.map((tab) => {
           const isActive = activeModule === tab.id;
           return (
             <button
@@ -159,14 +160,28 @@ export function TopBar({ onOpenLibrary, onOpenExport, onOpenSettings }: TopBarPr
           }`}
         >
           <PlayIcon className="h-3 w-3 shrink-0 fill-current" />
-          <span className="hidden sm:inline">Mode assaig</span>
-          <span className="sm:hidden">Assaig</span>
+          <span className="hidden sm:inline">{t.rehearsalMode}</span>
+          <span className="sm:hidden">{t.rehearsalShort}</span>
         </button>
+
+        <select
+          value={lang}
+          onChange={(e) => updateSettings({ uiLanguage: e.target.value as typeof lang })}
+          title={t.languageTooltip}
+          aria-label={t.languageTooltip}
+          className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-1.5 py-1 text-[11px] font-semibold text-[var(--text-secondary)] outline-none hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
+        >
+          {UI_LANGUAGE_OPTIONS.map((opt) => (
+            <option key={opt.code} value={opt.code}>
+              {opt.short}
+            </option>
+          ))}
+        </select>
 
         <button
           type="button"
           onClick={onOpenExport}
-          title="Exportar (PDF, Word, Fountain, sobretítols, còpia de seguretat)"
+          title={t.exportTooltip}
           className="rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-panel-hover)] hover:text-[var(--text-primary)]"
         >
           <Download className="h-4 w-4" />
@@ -175,7 +190,7 @@ export function TopBar({ onOpenLibrary, onOpenExport, onOpenSettings }: TopBarPr
         <button
           type="button"
           onClick={onOpenSettings}
-          title="Configuració, Google Drive i traducció"
+          title={t.settingsTooltip}
           className="rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-panel-hover)] hover:text-[var(--text-primary)]"
         >
           <Settings className="h-4 w-4" />
@@ -185,7 +200,7 @@ export function TopBar({ onOpenLibrary, onOpenExport, onOpenSettings }: TopBarPr
           <button
             type="button"
             onClick={() => setThemeMenuOpen((v) => !v)}
-            title="Canviar tema de la interfície"
+            title={t.themeTooltip}
             aria-expanded={themeMenuOpen}
             aria-haspopup="menu"
             className={`rounded-lg p-1.5 transition-colors ${
@@ -200,23 +215,24 @@ export function TopBar({ onOpenLibrary, onOpenExport, onOpenSettings }: TopBarPr
           {themeMenuOpen && (
             <div
               role="menu"
-              aria-label="Temes de la interfície"
+              aria-label={t.themeMenuTitle}
               className="absolute right-0 top-full z-50 mt-2 w-60 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-panel)] p-2 shadow-xl"
             >
               <div className="px-2 pb-1.5 text-[11px] font-semibold text-[var(--text-muted)]">
-                Tema de la interfície
+                {t.themeMenuTitle}
               </div>
               <div className="space-y-1">
-                {THEME_OPTIONS.map((t) => {
-                  const selected = settings.theme === t.id || (settings.theme === 'system' && t.id === 'dark');
+                {THEME_OPTIONS.map((th) => {
+                  const selected = settings.theme === th.id || (settings.theme === 'system' && th.id === 'dark');
+                  const lbl = getThemeLabel(th.id, t);
                   return (
                     <button
-                      key={t.id}
+                      key={th.id}
                       type="button"
                       role="menuitemradio"
                       aria-checked={selected}
                       onClick={() => {
-                        updateSettings({ theme: t.id });
+                        updateSettings({ theme: th.id });
                         setThemeMenuOpen(false);
                       }}
                       className={`flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition-colors ${
@@ -227,12 +243,12 @@ export function TopBar({ onOpenLibrary, onOpenExport, onOpenSettings }: TopBarPr
                     >
                       <div className="flex items-center gap-2.5">
                         <span className="flex overflow-hidden rounded-full border border-[var(--border-strong)]">
-                          <span className="h-4 w-2.5" style={{ backgroundColor: t.swatches[0] }} />
-                          <span className="h-4 w-2.5" style={{ backgroundColor: t.swatches[2] }} />
+                          <span className="h-4 w-2.5" style={{ backgroundColor: th.swatches[0] }} />
+                          <span className="h-4 w-2.5" style={{ backgroundColor: th.swatches[2] }} />
                         </span>
                         <div>
-                          <div className="font-medium leading-tight">{t.name}</div>
-                          <div className="text-[10px] leading-tight text-[var(--text-muted)]">{t.description}</div>
+                          <div className="font-medium leading-tight">{lbl.name}</div>
+                          <div className="text-[10px] leading-tight text-[var(--text-muted)]">{lbl.description}</div>
                         </div>
                       </div>
                       {selected && <Check className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />}

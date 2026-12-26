@@ -13,6 +13,7 @@ import {
   RotateCcw,
   Save,
 } from 'lucide-react';
+import { useT } from '../../i18n/translations';
 import { usePlayStore } from '../../store/usePlayStore';
 import type { LanguageCode } from '../../types/play';
 import {
@@ -23,6 +24,7 @@ import {
 } from '../../utils/analytics';
 
 export function RehearsalModeView() {
+  const { t } = useT();
   const play = usePlayStore((s) => s.plays.find((p) => p.id === s.activePlayId));
   const activeSceneId = usePlayStore((s) => s.activeSceneId);
   const setActiveScene = usePlayStore((s) => s.setActiveScene);
@@ -173,7 +175,7 @@ export function RehearsalModeView() {
       {/* Left Control Column */}
       <aside className="flex max-h-[45vh] w-full shrink-0 flex-col gap-3 overflow-y-auto border-b border-[var(--border-subtle)] bg-[var(--bg-sidebar)] p-3 lg:max-h-none lg:w-80 lg:border-r lg:border-b-0 lg:p-4">
         <div>
-          <span className="text-[10px] font-bold tracking-widest text-[var(--accent)] uppercase">MODE ASSAIG</span>
+          <span className="text-[10px] font-bold tracking-widest text-[var(--accent)] uppercase">{t.rehearsalBadge}</span>
           <h2 className="mt-0.5 text-base font-bold text-[var(--text-primary)]">{scene.title}</h2>
           <p className="text-xs text-[var(--text-muted)]">{act.title}</p>
         </div>
@@ -189,10 +191,10 @@ export function RehearsalModeView() {
             }}
             className="flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-2.5 py-1.5 text-xs disabled:opacity-35"
           >
-            <ChevronLeft className="h-3.5 w-3.5" /> Anterior
+            <ChevronLeft className="h-3.5 w-3.5" /> {t.rehearsalPrev}
           </button>
           <span className="text-xs text-[var(--text-muted)]">
-            Escena {currentIdx + 1} / {flatScenes.length}
+            {t.rehearsalSceneOf} {currentIdx + 1} / {flatScenes.length}
           </span>
           <button
             type="button"
@@ -203,7 +205,7 @@ export function RehearsalModeView() {
             }}
             className="flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-2.5 py-1.5 text-xs disabled:opacity-35"
           >
-            Següent <ChevronRight className="h-3.5 w-3.5" />
+            {t.rehearsalNext} <ChevronRight className="h-3.5 w-3.5" />
           </button>
         </div>
 
@@ -212,7 +214,7 @@ export function RehearsalModeView() {
           <div className="flex items-center justify-between">
             <span className="flex items-center gap-1.5 font-bold text-[var(--text-primary)]">
               <Gauge className="h-3.5 w-3.5 text-[var(--accent)]" />
-              Estimador de durada teatral
+              {t.rehearsalEstimator}
             </span>
             <span className="font-mono text-sm font-bold text-[var(--accent)]">
               ~{formatDuration(sceneEstimate.totalSeconds)}
@@ -231,30 +233,30 @@ export function RehearsalModeView() {
               </option>
             ))}
             <option value="teleprompter">
-              Sincronitzat amb el teleprompter ({scrollSpeed.toFixed(1)}×)
+              {t.rehearsalSyncTeleprompter} ({scrollSpeed.toFixed(1)}×)
             </option>
           </select>
 
           <div className="grid grid-cols-3 gap-1.5 rounded-lg bg-[var(--bg-app)] p-2 text-center text-[10px]">
             <div>
-              <div className="text-[var(--text-muted)]">Diàleg</div>
+              <div className="text-[var(--text-muted)]">{t.rehearsalDialogue}</div>
               <div className="font-bold text-[var(--text-primary)]">{formatDuration(sceneEstimate.dialogueSeconds)}</div>
               <div className="text-[var(--text-muted)]">{sceneEstimate.spokenWords} par.</div>
             </div>
             <div>
-              <div className="text-[var(--text-muted)]">Intervencions</div>
+              <div className="text-[var(--text-muted)]">{t.rehearsalTurns}</div>
               <div className="font-bold text-[var(--text-primary)]">+{sceneEstimate.turnsSeconds}s</div>
               <div className="text-[var(--text-muted)]">{sceneEstimate.interventionCount} rèpl.</div>
             </div>
             <div>
-              <div className="text-[var(--text-muted)]">Acot./Pauses</div>
+              <div className="text-[var(--text-muted)]">{t.rehearsalStage}</div>
               <div className="font-bold text-[var(--text-primary)]">+{sceneEstimate.stageSeconds}s</div>
               <div className="text-[var(--text-muted)]">{sceneEstimate.pauseBeats} silencis</div>
             </div>
           </div>
 
           <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)]">
-            <span>Obra sencera estimada:</span>
+            <span>{t.rehearsalFullPlay}</span>
             <strong className="text-[var(--text-primary)]">~{formatDuration(fullPlayEstimateSeconds)}</strong>
           </div>
 
@@ -262,9 +264,9 @@ export function RehearsalModeView() {
           <div className="border-t border-[var(--border-subtle)] pt-2.5">
             <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)]">
               <span className="flex items-center gap-1 font-semibold uppercase">
-                <Clock className="h-3.5 w-3.5 text-[var(--accent)]" /> Cronòmetre real
+                <Clock className="h-3.5 w-3.5 text-[var(--accent)]" /> {t.rehearsalStopwatch}
               </span>
-              <span>Sessió: {formatDuration(totalSessionSec)}</span>
+              <span>{t.rehearsalSession} {formatDuration(totalSessionSec)}</span>
             </div>
             <div className="my-1.5 text-center font-mono text-2xl font-bold text-[var(--text-primary)]">
               {formatDuration(elapsedSec)}
@@ -276,7 +278,7 @@ export function RehearsalModeView() {
                 className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-[var(--accent)] py-1.5 text-xs font-semibold text-white hover:bg-[var(--accent-hover)]"
               >
                 {running ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-                {running ? 'Pausar' : 'Iniciar'}
+                {running ? t.rehearsalPause : t.rehearsalStart}
               </button>
               <button
                 type="button"
@@ -300,7 +302,7 @@ export function RehearsalModeView() {
             </div>
             {scene.rehearsalHistory.length > 0 && (
               <div className="mt-2 text-center text-[11px] text-[var(--text-muted)]">
-                Últim temps real guardat:{' '}
+                {t.rehearsalLastSaved}{' '}
                 <strong className="text-emerald-400">
                   {formatDuration(scene.rehearsalHistory[0].actualSeconds)}
                 </strong>
@@ -313,7 +315,7 @@ export function RehearsalModeView() {
         <div className="space-y-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-3.5 text-xs">
           <div>
             <div className="mb-1 flex items-center justify-between">
-              <span className="font-semibold text-[var(--text-primary)]">Auto-scroll (Teleprompter)</span>
+              <span className="font-semibold text-[var(--text-primary)]">{t.rehearsalTeleprompter}</span>
               <button
                 type="button"
                 onClick={() => setAutoScroll((a) => !a)}
@@ -321,7 +323,7 @@ export function RehearsalModeView() {
                   autoScroll ? 'bg-[var(--accent)] text-white' : 'bg-[var(--bg-app)] text-[var(--text-secondary)]'
                 }`}
               >
-                {autoScroll ? 'Actiu' : 'Aturat'}
+                {autoScroll ? t.rehearsalActive : t.rehearsalStopped}
               </button>
             </div>
             <input
@@ -334,16 +336,16 @@ export function RehearsalModeView() {
               className="w-full accent-[var(--accent)]"
             />
             <div className="mt-0.5 flex justify-between text-[10px] text-[var(--text-muted)]">
-              <span>Lent</span>
-              <span>Velocitat: {scrollSpeed.toFixed(1)}×</span>
-              <span>Ràpid</span>
+              <span>{t.rehearsalSlow}</span>
+              <span>{t.rehearsalSpeed} {scrollSpeed.toFixed(1)}×</span>
+              <span>{t.rehearsalFast}</span>
             </div>
           </div>
 
           <div className="border-t border-[var(--border-subtle)] pt-2">
             <label className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-[var(--text-secondary)]">
               <Globe className="h-3.5 w-3.5 text-[var(--accent)]" />
-              Idioma de lectura
+              {t.rehearsalReadingLang}
             </label>
             <select
               value={readLang}
@@ -357,7 +359,7 @@ export function RehearsalModeView() {
           </div>
 
           <div className="border-t border-[var(--border-subtle)] pt-2">
-            <div className="mb-1.5 font-semibold text-[var(--text-primary)]">Ocultar rèpliques</div>
+            <div className="mb-1.5 font-semibold text-[var(--text-primary)]">{t.rehearsalHideLines}</div>
             <div className="flex flex-wrap gap-1.5">
               {play.characters.map((ch) => {
                 const isHidden = hiddenCharIds.includes(ch.id);
@@ -388,20 +390,20 @@ export function RehearsalModeView() {
         >
           <div className="mb-1.5 flex items-center gap-1.5 font-semibold text-[var(--text-primary)]">
             <MessageSquarePlus className="h-3.5 w-3.5 text-[var(--accent)]" />
-            Quadern de direcció ràpid
+            {t.rehearsalQuickNote}
           </div>
           <textarea
             rows={2}
             value={quickNoteText}
             onChange={(e) => setQuickNoteText(e.target.value)}
-            placeholder="Anota ritme, posició o correcció..."
+            placeholder={t.rehearsalQuickNotePlaceholder}
             className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] p-2 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
           />
           <button
             type="submit"
             className="mt-2 w-full rounded-lg bg-[var(--accent)] py-1.5 font-semibold text-white hover:bg-[var(--accent-hover)]"
           >
-            Ancorar nota
+            {t.rehearsalAnchorNote}
           </button>
         </form>
       </aside>
@@ -467,7 +469,7 @@ export function RehearsalModeView() {
                   <div>
                     {isHidden ? (
                       <span className="inline-block rounded bg-black/15 px-3 py-0.5 text-sm italic select-none">
-                        [Rèplica oculta — fes clic per revelar]
+                        {t.rehearsalHiddenLine}
                       </span>
                     ) : (
                       <span>

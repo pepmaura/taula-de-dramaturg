@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { AlertCircle, BookOpen, Copy, Loader2, Plus, Trash2, Upload } from 'lucide-react';
 import { PLAY_TEMPLATES } from '../../data/templates';
+import { useT } from '../../i18n/translations';
 import { usePlayStore } from '../../store/usePlayStore';
 import { getPlayWordCount } from '../../utils/analytics';
 import { importFileToPlay } from '../../utils/importers';
@@ -12,6 +13,7 @@ interface ProjectLibraryModalProps {
 }
 
 export function ProjectLibraryModal({ open, onClose }: ProjectLibraryModalProps) {
+  const { t } = useT();
   const plays = usePlayStore((s) => s.plays);
   const activePlayId = usePlayStore((s) => s.activePlayId);
   const googleToken = usePlayStore((s) => s.googleToken);
@@ -64,8 +66,8 @@ export function ProjectLibraryModal({ open, onClose }: ProjectLibraryModalProps)
     <ModalDialog
       open={open}
       onClose={onClose}
-      title="Biblioteca de projectes — Taula de dramaturg"
-      subtitle="Canvia d’obra, crea un projecte nou a partir d’una plantilla o importa des de Word (.docx), Fountain o còpia JSON."
+      title={t.libraryModalTitle}
+      subtitle={t.libraryModalSubtitle}
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-app)] p-0.5 text-xs">
@@ -76,7 +78,7 @@ export function ProjectLibraryModal({ open, onClose }: ProjectLibraryModalProps)
               tab === 'list' ? 'bg-[var(--accent)] text-white' : 'text-[var(--text-secondary)]'
             }`}
           >
-            Les meves obres ({plays.length})
+            {t.libraryMyPlays} ({plays.length})
           </button>
           <button
             type="button"
@@ -85,7 +87,7 @@ export function ProjectLibraryModal({ open, onClose }: ProjectLibraryModalProps)
               tab === 'new' ? 'bg-[var(--accent)] text-white' : 'text-[var(--text-secondary)]'
             }`}
           >
-            <Plus className="h-3.5 w-3.5" /> Nova obra
+            <Plus className="h-3.5 w-3.5" /> {t.libraryNewPlay}
           </button>
         </div>
 
@@ -100,11 +102,11 @@ export function ProjectLibraryModal({ open, onClose }: ProjectLibraryModalProps)
             />
             {importing ? (
               <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--accent)]" /> Important...
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--accent)]" /> {t.libraryImporting}
               </>
             ) : (
               <>
-                <Upload className="h-3.5 w-3.5 text-[var(--accent)]" /> Importar Word / Fountain / JSON
+                <Upload className="h-3.5 w-3.5 text-[var(--accent)]" /> {t.libraryImportBtn}
               </>
             )}
           </label>
@@ -125,13 +127,13 @@ export function ProjectLibraryModal({ open, onClose }: ProjectLibraryModalProps)
         <div className="space-y-2.5">
           {plays.length === 0 ? (
             <div className="rounded-xl border border-dashed border-[var(--border-subtle)] p-8 text-center">
-              <p className="text-xs text-[var(--text-secondary)]">No tens cap obra a la biblioteca.</p>
+              <p className="text-xs text-[var(--text-secondary)]">{t.libraryEmpty}</p>
               <button
                 type="button"
                 onClick={() => setTab('new')}
                 className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-hover)]"
               >
-                <Plus className="h-3.5 w-3.5" /> Crear la meva primera obra
+                <Plus className="h-3.5 w-3.5" /> {t.libraryCreateFirst}
               </button>
             </div>
           ) : (

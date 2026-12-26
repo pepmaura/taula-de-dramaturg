@@ -39,6 +39,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
+import { useT } from '../../i18n/translations';
 import { usePlayStore } from '../../store/usePlayStore';
 import type { BlockType } from '../../types/play';
 import { estimateSceneSeconds, formatDuration, getPlayWordCount, getSceneWordCount } from '../../utils/analytics';
@@ -66,6 +67,7 @@ interface SpeechRecognitionLike {
 }
 
 export function ScriptEditorView() {
+  const { t } = useT();
   const play = usePlayStore((s) => s.plays.find((p) => p.id === s.activePlayId));
   const activeSceneId = usePlayStore((s) => s.activeSceneId);
   const highlightedBlockId = usePlayStore((s) => s.highlightedBlockId);
@@ -311,7 +313,7 @@ export function ScriptEditorView() {
                 className="flex shrink-0 items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-primary)] lg:hidden"
               >
                 <PanelLeft className="h-3.5 w-3.5 text-[var(--accent)]" />
-                <span>Estructura</span>
+                <span>{t.tabStructure}</span>
               </button>
               <div className="truncate">
                 <span className="hidden sm:inline">{play.title} · </span>
@@ -326,7 +328,7 @@ export function ScriptEditorView() {
                 className="flex shrink-0 items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-primary)] lg:hidden"
               >
                 <PanelRight className="h-3.5 w-3.5 text-[var(--accent)]" />
-                <span>Notes</span>
+                <span>{t.tabNotes}</span>
               </button>
               <button
                 type="button"
@@ -353,12 +355,12 @@ export function ScriptEditorView() {
               className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)]"
               title="Estil del bloc actiu (dreceres Ctrl+1 a Ctrl+6)"
             >
-              <option value="act-heading">Acte (Ctrl+1)</option>
-              <option value="scene-heading">Escena (Ctrl+2)</option>
-              <option value="stage-direction">Acotació (Ctrl+3)</option>
-              <option value="dialogue">Diàleg (Ctrl+4)</option>
-              <option value="aside">Apart (Ctrl+5)</option>
-              <option value="didascalia">Didascàlia (Ctrl+6)</option>
+              <option value="act-heading">{t.blockAct}</option>
+              <option value="scene-heading">{t.blockScene}</option>
+              <option value="stage-direction">{t.blockStageDir}</option>
+              <option value="dialogue">{t.blockDialogue}</option>
+              <option value="aside">{t.blockAside}</option>
+              <option value="didascalia">{t.blockDidascalia}</option>
             </select>
 
             <select
@@ -488,7 +490,7 @@ export function ScriptEditorView() {
                 className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-panel-hover)] disabled:opacity-35"
               >
                 <Undo2 className="h-3.5 w-3.5 text-[var(--accent)]" />
-                <span>Desfer</span>
+                <span>{t.editorUndo}</span>
                 {undoStackLen > 0 && (
                   <span className="rounded bg-[var(--accent-soft)] px-1 text-[10px] text-[var(--accent)]">
                     {undoStackLen}
@@ -503,7 +505,7 @@ export function ScriptEditorView() {
                 className="flex items-center gap-1 border-l border-[var(--border-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-panel-hover)] disabled:opacity-35"
               >
                 <Redo2 className="h-3.5 w-3.5 text-[var(--accent)]" />
-                <span>Refer</span>
+                <span>{t.editorRedo}</span>
                 {redoStackLen > 0 && (
                   <span className="rounded bg-[var(--accent-soft)] px-1 text-[10px] text-[var(--accent)]">
                     {redoStackLen}
@@ -573,7 +575,7 @@ export function ScriptEditorView() {
               title="Dictar diàlegs per veu"
             >
               {isDictating ? <MicOff className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}
-              {isDictating ? 'Aturar dictat' : 'Dictat'}
+              {isDictating ? t.editorStopDictate : t.editorDictate}
             </button>
 
             <button
@@ -587,7 +589,7 @@ export function ScriptEditorView() {
               title="Mode màquina d’escriure (atenua els blocs inactius)"
             >
               <Focus className="h-3.5 w-3.5" />
-              Focus
+              {t.editorFocus}
             </button>
 
             <button
@@ -608,7 +610,7 @@ export function ScriptEditorView() {
               className="flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-2.5 py-1 text-xs text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
             >
               <Wand2 className="h-3.5 w-3.5 text-[var(--accent)]" />
-              Detectar diàlegs
+              {t.editorDetectDialogues}
             </button>
 
             <button
@@ -617,7 +619,7 @@ export function ScriptEditorView() {
               className="flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-2.5 py-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             >
               <FileDown className="h-3.5 w-3.5" />
-              Plantilla
+              {t.editorTemplate}
             </button>
 
             <button
@@ -991,9 +993,9 @@ export function ScriptEditorView() {
         <div className="no-print flex min-h-9 shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] bg-[var(--bg-sidebar)] px-3 py-1.5 text-[11px] text-[var(--text-muted)] sm:px-4 sm:text-xs">
           <div className="flex items-center gap-3 sm:gap-4">
             <span>
-              <strong className="text-[var(--text-primary)]">{totalWords}</strong> par. ({sceneWords} escena)
+              <strong className="text-[var(--text-primary)]">{totalWords}</strong> {t.editorWordsShort} ({sceneWords} {t.editorSceneWords})
             </span>
-            <span className="hidden sm:inline">Durada est. escena: ~{formatDuration(estimateSceneSeconds(scene))}</span>
+            <span className="hidden sm:inline">{t.editorEstDuration} ~{formatDuration(estimateSceneSeconds(scene))}</span>
           </div>
 
           <div className="flex shrink-0 items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-app)] p-0.5">
@@ -1004,7 +1006,7 @@ export function ScriptEditorView() {
                 viewMode === 'write' ? 'bg-[var(--accent-soft)] text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'
               }`}
             >
-              Escriptura
+              {t.editorWriteMode}
             </button>
             <button
               type="button"
@@ -1014,7 +1016,7 @@ export function ScriptEditorView() {
               }`}
             >
               <Eye className="h-3 w-3 shrink-0" />
-              Vista prèvia
+              {t.editorPreviewMode}
             </button>
           </div>
         </div>

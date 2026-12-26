@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Cloud, CloudDownload, CloudUpload, ExternalLink, Info, Languages, LogOut, Palette, ShieldCheck, Target } from 'lucide-react';
+import { Cloud, CloudDownload, CloudUpload, ExternalLink, Globe, Info, Languages, LogOut, Palette, ShieldCheck, Target } from 'lucide-react';
 import { THEME_OPTIONS } from '../../data/themes';
+import { getThemeLabel, UI_LANGUAGE_OPTIONS, useT } from '../../i18n/translations';
 import { isChromeExtensionContext } from '../../services/authAdapter';
 import { usePlayStore } from '../../store/usePlayStore';
 import { hasChromeOnDeviceTranslator } from '../../utils/translation';
@@ -12,6 +13,7 @@ interface SettingsSyncModalProps {
 }
 
 export function SettingsSyncModal({ open, onClose }: SettingsSyncModalProps) {
+  const { t } = useT();
   const settings = usePlayStore((s) => s.settings);
   const updateSettings = usePlayStore((s) => s.updateSettings);
   const play = usePlayStore((s) => s.plays.find((p) => p.id === s.activePlayId));
@@ -43,38 +45,53 @@ export function SettingsSyncModal({ open, onClose }: SettingsSyncModalProps) {
     <ModalDialog
       open={open}
       onClose={onClose}
-      title="Configuració, Google Drive i traducció"
-      subtitle={`Entorn detectat: ${isExt ? 'Extensió de Chrome (Manifest V3)' : 'Navegador Web / PWA'}`}
+      title={t.settingsTitle}
+      subtitle={`${t.settingsEnvLabel} ${isExt ? t.settingsEnvExt : t.settingsEnvWeb}`}
     >
       <div className="space-y-6 text-xs">
+        {/* Interface Language Picker */}
+        <section className="space-y-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] p-4">
+          <div className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
+            <Globe className="h-4 w-4 text-[var(--accent)]" />
+            {t.settingsLanguageTitle}
+          </div>
+          <p className="text-[11px] text-[var(--text-secondary)]">{t.settingsLanguageDesc}</p>
+          <div className="grid grid-cols-3 gap-2">
+            {UI_LANGUAGE_OPTIONS.map((opt) => {
+              const selected = settings.uiLanguage === opt.code;
+              return (
+                <button
+                  key={opt.code}
+                  type="button"
+                  onClick={() => updateSettings({ uiLanguage: opt.code })}
+                  className={`rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${
+                    selected
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-panel)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
         {/* Optional Integrations Overview */}
         <section className="space-y-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 text-[11px] leading-relaxed text-[var(--text-secondary)]">
           <div className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
             <Info className="h-4 w-4 shrink-0 text-emerald-400" />
-            Pots fer servir l’app sense cap clau ni compte de Google
+            {t.settingsNoKeyTitle}
           </div>
-          <p>
-            Les dues integracions inferiors són <strong>100 % opcionals</strong>. Sense configurar res, totes les teves
-            obres es desen automàticament al teu navegador (<code>IndexedDB</code>) i pots treballar amb normalitat:
-            escriptura teatral, estructura, personatges, notes, arxivador d’investigació, fitxa/ritme/regidoria,
-            esborranys i comparador <em>Diff</em>, mode assaig (amb veus natives del navegador), traducció bàsica
-            (Chrome local o MyMemory) i importació/exportació manual (PDF, Word, Fountain, HTML, SRT i{' '}
-            <code>.taula.json</code>).
-          </p>
+          <p>{t.settingsNoKeyBody}</p>
           <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2">
             <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-app)] p-2.5">
-              <div className="font-semibold text-[var(--text-primary)]">Què afegeix Google Drive (opcional)</div>
-              <p className="mt-0.5">
-                Sincronització automàtica entre dispositius dins d’una carpeta visible i exportació directa a Google
-                Docs.
-              </p>
+              <div className="font-semibold text-[var(--text-primary)]">{t.settingsDriveAddsTitle}</div>
+              <p className="mt-0.5">{t.settingsDriveAddsDesc}</p>
             </div>
             <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-app)] p-2.5">
-              <div className="font-semibold text-[var(--text-primary)]">Què afegeix Gemini API (opcional)</div>
-              <p className="mt-0.5">
-                Quadern d’investigació amb IA (anàlisi de PDF i cites), traducció teatral literària i esborrany
-                automàtic de la fitxa.
-              </p>
+              <div className="font-semibold text-[var(--text-primary)]">{t.settingsGeminiAddsTitle}</div>
+              <p className="mt-0.5">{t.settingsGeminiAddsDesc}</p>
             </div>
           </div>
         </section>
@@ -84,25 +101,21 @@ export function SettingsSyncModal({ open, onClose }: SettingsSyncModalProps) {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
               <Cloud className="h-4 w-4 text-[var(--accent)]" />
-              Sincronització amb el perfil de Google (Google Drive)
+              {t.settingsDriveTitle}
               <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
-                Opcional
+                {t.settingsOptionalBadge}
               </span>
             </div>
             <span className="rounded-full bg-[var(--bg-panel)] px-2.5 py-0.5 text-[11px] text-[var(--text-secondary)]">
-              {syncStatus === 'synced' ? '✓ Sincronitzat' : syncMessage}
+              {syncStatus === 'synced' ? t.settingsSynced : syncMessage}
             </span>
           </div>
 
-          <p className="text-[11px] leading-relaxed text-[var(--text-secondary)]">
-            Les teves obres i fases de reescriptura es guarden en una <strong>carpeta visible dins del teu Google Drive</strong>{' '}
-            (àmbit segur <code>drive.file</code>: l’app només accedeix als fitxers que crea). Si no el connectes, l’app
-            segueix funcionant en local i pots desar còpies <code>.taula.json</code> o <code>.docx</code> manualment.
-          </p>
+          <p className="text-[11px] leading-relaxed text-[var(--text-secondary)]">{t.settingsDriveDesc}</p>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block font-semibold text-[var(--text-secondary)]">Carpeta visible a Google Drive</label>
+              <label className="mb-1 block font-semibold text-[var(--text-secondary)]">{t.settingsDriveFolder}</label>
               <input
                 type="text"
                 value={folderName}
@@ -114,7 +127,7 @@ export function SettingsSyncModal({ open, onClose }: SettingsSyncModalProps) {
             {!isExt && (
               <div>
                 <label className="mb-1 block font-semibold text-[var(--text-secondary)]">
-                  Google OAuth Client ID (mode Web/PWA)
+                  {t.settingsClientId}
                 </label>
                 <input
                   type="text"
@@ -134,7 +147,7 @@ export function SettingsSyncModal({ open, onClose }: SettingsSyncModalProps) {
               checked={settings.autoSyncDrive}
               onChange={(e) => updateSettings({ autoSyncDrive: e.target.checked })}
             />
-            Sincronitzar automàticament en segon pla en editar
+            {t.settingsAutoSync}
           </label>
 
           {googleUser ? (
@@ -154,21 +167,21 @@ export function SettingsSyncModal({ open, onClose }: SettingsSyncModalProps) {
                   onClick={syncNowToDrive}
                   className="flex items-center gap-1 rounded-lg bg-[var(--accent)] px-3 py-1.5 font-semibold text-white hover:bg-[var(--accent-hover)]"
                 >
-                  <CloudUpload className="h-3.5 w-3.5" /> Pujar ara
+                  <CloudUpload className="h-3.5 w-3.5" /> {t.settingsPushNow}
                 </button>
                 <button
                   type="button"
                   onClick={pullFromDrive}
                   className="flex items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-panel)] px-3 py-1.5 font-semibold text-[var(--text-primary)]"
                 >
-                  <CloudDownload className="h-3.5 w-3.5" /> Baixar de Drive
+                  <CloudDownload className="h-3.5 w-3.5" /> {t.settingsPullDrive}
                 </button>
                 <button
                   type="button"
                   onClick={disconnectGoogleAccount}
                   className="flex items-center gap-1 rounded-lg border border-rose-500/40 px-2.5 py-1.5 text-rose-300"
                 >
-                  <LogOut className="h-3.5 w-3.5" /> Sortir
+                  <LogOut className="h-3.5 w-3.5" /> {t.settingsSignOut}
                 </button>
               </div>
             </div>
@@ -181,7 +194,7 @@ export function SettingsSyncModal({ open, onClose }: SettingsSyncModalProps) {
               }}
               className="flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent)] py-2.5 font-semibold text-white hover:bg-[var(--accent-hover)]"
             >
-              <Cloud className="h-4 w-4" /> Connectar amb el meu compte de Google
+              <Cloud className="h-4 w-4" /> {t.settingsConnectGoogle}
             </button>
           )}
         </section>
@@ -190,20 +203,18 @@ export function SettingsSyncModal({ open, onClose }: SettingsSyncModalProps) {
         <section className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] p-4">
           <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
             <Languages className="h-4 w-4 text-[var(--accent)]" />
-            Motor de traducció teatral i IA (Gemini API)
+            {t.settingsTranslationTitle}
             <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
-              Opcional
+              {t.settingsOptionalBadge}
             </span>
           </div>
           <p className="text-[11px] leading-relaxed text-[var(--text-secondary)]">
-            La clau de Gemini és del tot opcional (model <em>cadascú usa la seva</em>). Sense clau, la traducció continua
-            funcionant amb <strong>Chrome Translator local</strong> o <strong>MyMemory</strong>, i la secció
-            d’investigació serveix com a arxivador local de PDF, imatges i cites.
+            {t.settingsTranslationDesc}
           </p>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block font-semibold text-[var(--text-secondary)]">Motor preferit</label>
+              <label className="mb-1 block font-semibold text-[var(--text-secondary)]">{t.settingsPreferredEngine}</label>
               <select
                 value={settings.translationProvider}
                 onChange={(e) =>
@@ -213,17 +224,17 @@ export function SettingsSyncModal({ open, onClose }: SettingsSyncModalProps) {
                 }
                 className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-1.5 text-[var(--text-primary)]"
               >
-                <option value="auto">Automàtic (Gemini si hi ha clau → Chrome local → MyMemory)</option>
-                <option value="gemini">Gemini API (traducció literària teatral)</option>
+                <option value="auto">{t.settingsEngineAuto}</option>
+                <option value="gemini">{t.settingsEngineGemini}</option>
                 <option value="chrome-ai">
-                  Chrome Translator local ({hasChromeTranslator ? 'disponible' : 'no detectat'})
+                  Chrome Translator ({hasChromeTranslator ? t.settingsEngineChromeAvail : t.settingsEngineChromeMissing})
                 </option>
-                <option value="mymemory">MyMemory (sense clau, bàsic)</option>
+                <option value="mymemory">{t.settingsEngineMyMemory}</option>
               </select>
             </div>
             <div>
               <label className="mb-1 block font-semibold text-[var(--text-secondary)]">
-                Clau API Gemini (opcional, es desa només al teu navegador)
+                {t.settingsGeminiKeyLabel}
               </label>
               <input
                 type="password"
@@ -236,7 +247,7 @@ export function SettingsSyncModal({ open, onClose }: SettingsSyncModalProps) {
             </div>
             <div className="sm:col-span-2">
               <label className="mb-1 block font-semibold text-[var(--text-secondary)]">
-                Model Gemini (quadern d’investigació i traducció)
+                {t.settingsGeminiModelLabel}
               </label>
               <select
                 value={settings.geminiModel}
@@ -253,20 +264,20 @@ export function SettingsSyncModal({ open, onClose }: SettingsSyncModalProps) {
 
           <div className="rounded-lg border border-[var(--accent)]/30 bg-[var(--accent-soft)]/40 p-3 text-[11px] leading-relaxed text-[var(--text-secondary)]">
             <div className="mb-1 flex items-center justify-between gap-2 font-semibold text-[var(--text-primary)]">
-              <span>Com aconseguir la teva clau gratuïta de Gemini en 1 minut</span>
+              <span>{t.settingsGetKeyTitle}</span>
               <a
                 href="https://aistudio.google.com/apikey"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 rounded-md bg-[var(--accent)] px-2 py-0.5 text-[10px] font-semibold text-white hover:bg-[var(--accent-hover)]"
               >
-                Obrir Google AI Studio <ExternalLink className="h-3 w-3" />
+                {t.settingsOpenAIStudio} <ExternalLink className="h-3 w-3" />
               </a>
             </div>
             <ol className="list-decimal space-y-0.5 pl-4">
-              <li>Obre Google AI Studio amb el teu compte de Google i prem <strong>Create API key</strong>.</li>
-              <li>Copia la clau (comença per <code>AIza...</code>) i enganxa-la al camp superior.</li>
-              <li>La clau es desa només al teu navegador i activa alhora el <strong>quadern d’investigació</strong>, la <strong>traducció teatral</strong> i la generació d’<strong>esborrany de la fitxa</strong>.</li>
+              <li>{t.settingsGetKeyStep1}</li>
+              <li>{t.settingsGetKeyStep2}</li>
+              <li>{t.settingsGetKeyStep3}</li>
             </ol>
           </div>
         </section>
@@ -275,16 +286,17 @@ export function SettingsSyncModal({ open, onClose }: SettingsSyncModalProps) {
         <section className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] p-4">
           <div className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
             <Palette className="h-4 w-4 text-[var(--accent)]" />
-            Aparença i tema de la interfície
+            {t.settingsThemeTitle}
           </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {THEME_OPTIONS.map((t) => {
-              const selected = settings.theme === t.id || (settings.theme === 'system' && t.id === 'dark');
+            {THEME_OPTIONS.map((th) => {
+              const selected = settings.theme === th.id || (settings.theme === 'system' && th.id === 'dark');
+              const lbl = getThemeLabel(th.id, t);
               return (
                 <button
-                  key={t.id}
+                  key={th.id}
                   type="button"
-                  onClick={() => updateSettings({ theme: t.id })}
+                  onClick={() => updateSettings({ theme: th.id })}
                   className={`flex flex-col items-start gap-1.5 rounded-xl border p-2.5 text-left transition-colors ${
                     selected
                       ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
@@ -293,17 +305,17 @@ export function SettingsSyncModal({ open, onClose }: SettingsSyncModalProps) {
                 >
                   <div className="flex w-full items-center justify-between gap-2">
                     <span className="flex overflow-hidden rounded-full border border-[var(--border-strong)]">
-                      {t.swatches.map((hex) => (
+                      {th.swatches.map((hex) => (
                         <span key={hex} className="h-3.5 w-3.5" style={{ backgroundColor: hex }} />
                       ))}
                     </span>
                     <span className="text-[10px] text-[var(--text-muted)]">
-                      {t.mode === 'dark' ? 'Fosc' : 'Clar'}
+                      {th.mode === 'dark' ? t.themeDarkMode : t.themeLightMode}
                     </span>
                   </div>
                   <div>
-                    <div className="text-xs font-semibold text-[var(--text-primary)]">{t.name}</div>
-                    <div className="text-[10px] text-[var(--text-muted)]">{t.description}</div>
+                    <div className="text-xs font-semibold text-[var(--text-primary)]">{lbl.name}</div>
+                    <div className="text-[10px] text-[var(--text-muted)]">{lbl.description}</div>
                   </div>
                 </button>
               );
@@ -315,13 +327,13 @@ export function SettingsSyncModal({ open, onClose }: SettingsSyncModalProps) {
         <section className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] p-4">
           <div className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
             <Target className="h-4 w-4 text-[var(--accent)]" />
-            Objectius d’escriptura i Pomodoro
+            {t.settingsGoalsTitle}
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {play && (
               <div>
                 <label className="mb-1 block font-semibold text-[var(--text-secondary)]">
-                  Objectiu diari de paraules (aquesta obra)
+                  {t.settingsDailyGoal}
                 </label>
                 <input
                   type="number"
@@ -340,7 +352,7 @@ export function SettingsSyncModal({ open, onClose }: SettingsSyncModalProps) {
             )}
             <div>
               <label className="mb-1 block font-semibold text-[var(--text-secondary)]">
-                Durada sessió Pomodoro (minuts)
+                {t.settingsPomodoroMins}
               </label>
               <input
                 type="number"
@@ -357,9 +369,7 @@ export function SettingsSyncModal({ open, onClose }: SettingsSyncModalProps) {
         <section className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] px-4 py-3 text-[11px] text-[var(--text-secondary)]">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" />
-            <span>
-              <strong>100 % local-first i privat:</strong> les teves obres, claus i dades no passen mai per cap servidor propi.
-            </span>
+            <span>{t.settingsPrivacyNote}</span>
           </div>
           <a
             href="./privacitat.html"
@@ -367,7 +377,7 @@ export function SettingsSyncModal({ open, onClose }: SettingsSyncModalProps) {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 font-semibold text-[var(--accent)] hover:underline"
           >
-            Política de privacitat <ExternalLink className="h-3 w-3" />
+            {t.settingsPrivacyLink} <ExternalLink className="h-3 w-3" />
           </a>
         </section>
       </div>
