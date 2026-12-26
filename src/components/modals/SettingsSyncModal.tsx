@@ -366,19 +366,51 @@ export function SettingsSyncModal({ open, onClose }: SettingsSyncModalProps) {
           </div>
         </section>
         {/* Privacy & Local-First Guarantee */}
-        <section className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] px-4 py-3 text-[11px] text-[var(--text-secondary)]">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" />
-            <span>{t.settingsPrivacyNote}</span>
+        <section className="space-y-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] px-4 py-3 text-[11px] text-[var(--text-secondary)]">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" />
+              <span>{t.settingsPrivacyNote}</span>
+            </div>
+            <a
+              href="./privacitat.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-semibold text-[var(--accent)] hover:underline"
+            >
+              {t.settingsPrivacyLink} <ExternalLink className="h-3 w-3" />
+            </a>
           </div>
-          <a
-            href="./privacitat.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 font-semibold text-[var(--accent)] hover:underline"
-          >
-            {t.settingsPrivacyLink} <ExternalLink className="h-3 w-3" />
-          </a>
+          <div className="border-t border-[var(--border-subtle)] pt-2.5">
+            <div className="font-semibold text-[var(--text-primary)]">{t.settingsFossTitle}</div>
+            <p className="mt-0.5">{t.settingsFossDesc}</p>
+            <div className="mt-2 flex flex-wrap gap-3">
+              <a
+                href="https://github.com/pepmaura/taula-de-dramaturg"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-semibold text-[var(--accent)] hover:underline"
+              >
+                {t.settingsFossRepo} <ExternalLink className="h-3 w-3" />
+              </a>
+              <a
+                href="https://github.com/pepmaura/taula-de-dramaturg/issues"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-semibold text-[var(--accent)] hover:underline"
+              >
+                {t.settingsFossIssues} <ExternalLink className="h-3 w-3" />
+              </a>
+              <a
+                href="https://github.com/pepmaura/taula-de-dramaturg/blob/main/LICENSE"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-semibold text-[var(--accent)] hover:underline"
+              >
+                {t.settingsFossLicense} <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
+          </div>
         </section>
       </div>
     </ModalDialog>

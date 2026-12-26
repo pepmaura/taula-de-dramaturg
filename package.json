@@ -1,8 +1,18 @@
 {
   "name": "taula-de-dramaturg",
   "version": "1.0.0",
-  "private": true,
-  "description": "Taula de dramaturg — Estudi d'escriptura teatral per a Chrome (Extensió MV3 i PWA) amb sincronització a Google Drive",
+  "private": false,
+  "description": "Taula de dramaturg — Estudi d'escriptura teatral de programari lliure (Web/PWA i Extensió de Chrome) amb sincronització opcional a Google Drive",
+  "license": "MIT",
+  "author": "Josep R. Cerdà (pepmaura)",
+  "homepage": "https://pepmaura.github.io/taula-de-dramaturg/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pepmaura/taula-de-dramaturg.git"
+  },
+  "bugs": {
+    "url": "https://github.com/pepmaura/taula-de-dramaturg/issues"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",

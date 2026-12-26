@@ -103,6 +103,12 @@ const ca = {
   settingsPomodoroMins: 'Durada sessió Pomodoro (minuts)',
   settingsPrivacyNote: '100 % local-first i privat: les teves obres, claus i dades no passen mai per cap servidor propi.',
   settingsPrivacyLink: 'Política de privacitat',
+  settingsFossTitle: 'Programari lliure · Llicència MIT',
+  settingsFossDesc:
+    '© 2026 Josep R. Cerdà (pepmaura). Codi obert disponible lliurement per fer servir, millorar i compartir.',
+  settingsFossRepo: 'Codi font (GitHub)',
+  settingsFossIssues: 'Informar d’error / propostes',
+  settingsFossLicense: 'Llicència MIT',
 
   // Library Modal
   libraryModalTitle: 'Biblioteca de projectes — Taula de dramaturg',
@@ -321,6 +327,12 @@ const es: typeof ca = {
   settingsPomodoroMins: 'Duración sesión Pomodoro (minutos)',
   settingsPrivacyNote: '100 % local-first y privado: tus obras, claves y datos no pasan nunca por ningún servidor propio.',
   settingsPrivacyLink: 'Política de privacidad',
+  settingsFossTitle: 'Software libre · Licencia MIT',
+  settingsFossDesc:
+    '© 2026 Josep R. Cerdà (pepmaura). Código abierto disponible libremente para usar, mejorar y compartir.',
+  settingsFossRepo: 'Código fuente (GitHub)',
+  settingsFossIssues: 'Informar de error / propuestas',
+  settingsFossLicense: 'Licencia MIT',
 
   // Library Modal
   libraryModalTitle: 'Biblioteca de proyectos — Taula de dramaturg',
@@ -539,6 +551,12 @@ const en: typeof ca = {
   settingsPomodoroMins: 'Pomodoro session length (minutes)',
   settingsPrivacyNote: '100% local-first and private: your plays, keys and data never pass through any server of ours.',
   settingsPrivacyLink: 'Privacy policy',
+  settingsFossTitle: 'Free software · MIT License',
+  settingsFossDesc:
+    '© 2026 Josep R. Cerdà (pepmaura). Open-source software free to use, improve and share.',
+  settingsFossRepo: 'Source code (GitHub)',
+  settingsFossIssues: 'Report bug / ideas',
+  settingsFossLicense: 'MIT License',
 
   // Library Modal
   libraryModalTitle: 'Project library — Taula de dramaturg',
