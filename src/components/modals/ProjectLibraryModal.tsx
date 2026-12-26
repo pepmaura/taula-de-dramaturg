@@ -308,6 +308,35 @@ export function ProjectLibraryModal({ open, onClose }: ProjectLibraryModalProps)
           </div>
         </form>
       )}
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3 text-[11px] text-[var(--text-muted)]">
+        <span>{t.settingsFossTitle} · © 2026 Josep R. Cerdà (pepmaura)</span>
+        <div className="flex flex-wrap gap-3">
+          <a
+            href="https://github.com/pepmaura/taula-de-dramaturg"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-[var(--accent)] hover:underline"
+          >
+            {t.settingsFossRepo}
+          </a>
+          <a
+            href="https://github.com/pepmaura/taula-de-dramaturg/issues"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-[var(--accent)] hover:underline"
+          >
+            {t.settingsFossIssues}
+          </a>
+          <a
+            href="https://github.com/pepmaura/taula-de-dramaturg/blob/main/LICENSE"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-[var(--accent)] hover:underline"
+          >
+            {t.settingsFossLicense}
+          </a>
+        </div>
+      </div>
     </ModalDialog>
   );
 }

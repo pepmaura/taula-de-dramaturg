@@ -70,6 +70,36 @@ export function App() {
             >
               {t.emptyLibraryBtn}
             </button>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-[11px] text-[var(--text-muted)]">
+              <span>{t.settingsFossTitle}</span>
+              <span>·</span>
+              <a
+                href="https://github.com/pepmaura/taula-de-dramaturg"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[var(--accent)] hover:underline"
+              >
+                {t.settingsFossRepo}
+              </a>
+              <span>·</span>
+              <a
+                href="https://github.com/pepmaura/taula-de-dramaturg/issues"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[var(--accent)] hover:underline"
+              >
+                {t.settingsFossIssues}
+              </a>
+              <span>·</span>
+              <a
+                href="https://github.com/pepmaura/taula-de-dramaturg/blob/main/LICENSE"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[var(--accent)] hover:underline"
+              >
+                {t.settingsFossLicense}
+              </a>
+            </div>
           </div>
         ) : (
           <>

@@ -7,6 +7,7 @@ import {
   Download,
   Feather,
   FolderKanban,
+  Github,
   History,
   Palette,
   Play as PlayIcon,
@@ -186,6 +187,17 @@ export function TopBar({ onOpenLibrary, onOpenExport, onOpenSettings }: TopBarPr
         >
           <Download className="h-4 w-4" />
         </button>
+
+        <a
+          href="https://github.com/pepmaura/taula-de-dramaturg"
+          target="_blank"
+          rel="noopener noreferrer"
+          title={`${t.settingsFossTitle} — ${t.settingsFossRepo}`}
+          aria-label={`${t.settingsFossTitle} — ${t.settingsFossRepo}`}
+          className="hidden rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-panel-hover)] hover:text-[var(--text-primary)] sm:inline-flex"
+        >
+          <Github className="h-4 w-4" />
+        </a>
 
         <button
           type="button"
