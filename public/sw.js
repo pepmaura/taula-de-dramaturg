@@ -1,4 +1,4 @@
-const CACHE_NAME = 'taula-de-dramaturg-v23';
+const CACHE_NAME = 'taula-de-dramaturg-v24';
 const CACHE_PREFIX = 'taula-de-dramaturg-';
 
 self.addEventListener('install', (event) => {
@@ -29,8 +29,11 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || url.pathname.startsWith('/api/') || url.pathname.includes('/video/')) return;
 
+  const isHtmlNav = request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
+  const networkFetch = isHtmlNav ? fetch(request, { cache: 'no-cache' }) : fetch(request);
+
   event.respondWith(
-    fetch(request)
+    networkFetch
       .then((response) => {
         if (response.ok) {
           const clone = response.clone();
