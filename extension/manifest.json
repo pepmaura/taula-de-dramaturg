@@ -31,7 +31,8 @@
     "https://www.googleapis.com/*",
     "https://oauth2.googleapis.com/*",
     "https://generativelanguage.googleapis.com/*",
-    "http://127.0.0.1:41735/*"
+    "http://127.0.0.1:*/*",
+    "http://localhost:*/*"
   ],
   "oauth2": {
     "client_id": "REPLACE_WITH_YOUR_GOOGLE_OAUTH_CLIENT_ID.apps.googleusercontent.com",

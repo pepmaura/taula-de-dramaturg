@@ -14,6 +14,7 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
+import { getActiveAILabel } from '../../services/aiProvider';
 import { generateDossierDraftWithGemini } from '../../services/geminiNotebook';
 import { useT } from '../../i18n/translations';
 import { usePlayStore } from '../../store/usePlayStore';
@@ -590,7 +591,12 @@ export function DossierView() {
           <div className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-6 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] p-3.5">
               <div className="space-y-0.5">
-                <div className="font-semibold text-[var(--text-primary)]">{t.dossierAutoDraftTitle}</div>
+                <div className="flex flex-wrap items-center gap-2 font-semibold text-[var(--text-primary)]">
+                  <span>{t.dossierAutoDraftTitle}</span>
+                  <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
+                    {getActiveAILabel(settings)}
+                  </span>
+                </div>
                 <p className="text-[11px] text-[var(--text-secondary)]">
                   {t.dossierAutoDraftDesc}
                 </p>
@@ -635,7 +641,7 @@ export function DossierView() {
                       }, true);
                       showToast(
                         filledCount > 0
-                          ? `Esborrany generat en ${filledCount} camps. Ja els pots editar lliurement!`
+                          ? `Esborrany generat en ${filledCount} camps${draft._engineUsed ? ` (${draft._engineUsed})` : ''}. Ja els pots editar lliurement!`
                           : 'Tots els camps ja tenen text. Marca «Sobreescriure camps ja escrits» si vols regenerar-los.'
                       );
                     } catch (err) {

@@ -30,6 +30,8 @@ export const db = new TaulaDramaturgDB();
 
 export const DEFAULT_GEMINI_MODEL = 'gemini-4-hydrogen';
 export const FALLBACK_GEMINI_MODEL = 'gemini-3.5-flash-lite';
+export const DEFAULT_LOCAL_AI_URL = 'http://localhost:11434/v1';
+export const DEFAULT_BROWSER_AI_MODEL = 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC';
 
 export function normalizeGeminiModel(model?: string): string {
   const clean = (model || '').trim();
@@ -47,9 +49,14 @@ export const DEFAULT_SETTINGS: AppSettings = {
   googleClientId: '',
   googleFolderName: 'Taula de dramaturg',
   autoSyncDrive: true,
+  aiProvider: 'gemini',
   translationProvider: 'auto',
   geminiApiKey: '',
   geminiModel: DEFAULT_GEMINI_MODEL,
+  localAiBaseUrl: DEFAULT_LOCAL_AI_URL,
+  localAiModel: '',
+  localAiApiKey: '',
+  browserAiModel: DEFAULT_BROWSER_AI_MODEL,
   pomodoroMinutes: 25,
 };
 

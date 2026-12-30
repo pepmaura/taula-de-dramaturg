@@ -177,6 +177,7 @@ export interface NotebookMessage {
   content: string;
   createdAt: string;
   usedSourcesCount?: number;
+  engineUsed?: string;
 }
 
 export interface ExternalNotebookLink {
@@ -233,6 +234,8 @@ export interface DraftPhase {
 
 export type ThemeId = 'system' | 'dark' | 'light' | 'fog' | 'espresso' | 'sepia' | 'nord' | 'glaciar';
 
+export type AIProviderId = 'gemini' | 'local-api' | 'browser-webgpu';
+
 export interface AppSettings {
   id: 'global';
   uiLanguage: LanguageCode;
@@ -241,9 +244,14 @@ export interface AppSettings {
   googleClientId: string;
   googleFolderName: string; // Visible folder in Drive: "Taula de dramaturg"
   autoSyncDrive: boolean;
-  translationProvider: 'auto' | 'chrome-ai' | 'gemini' | 'mymemory';
+  aiProvider: AIProviderId;
+  translationProvider: 'auto' | 'chrome-ai' | 'gemini' | 'local-api' | 'browser-webgpu' | 'mymemory';
   geminiApiKey: string;
   geminiModel: string;
+  localAiBaseUrl: string;
+  localAiModel: string;
+  localAiApiKey: string;
+  browserAiModel: string;
   activePlayId?: string;
   pomodoroMinutes: number;
 }

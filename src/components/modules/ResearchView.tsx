@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
   Cloud,
@@ -15,7 +15,13 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
+import { getActiveAILabel, isAIProviderConfigured } from '../../services/aiProvider';
 import { isChromeExtensionContext } from '../../services/authAdapter';
+import {
+  getBrowserAiState,
+  subscribeBrowserAiState,
+  type BrowserAiRuntimeState,
+} from '../../services/browserWebLlm';
 import {
   askGeminiNotebook,
   NOTEBOOK_STUDIO_PRESETS,
@@ -46,7 +52,7 @@ export function ResearchView() {
   const [tagsText, setTagsText] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Gemini Notebook chat state
+  // AI Notebook chat state
   const [question, setQuestion] = useState('');
   const [asking, setAsking] = useState(false);
   const [syncingBundle, setSyncingBundle] = useState(false);
@@ -54,6 +60,12 @@ export function ResearchView() {
   const [lastGDoc, setLastGDoc] = useState<{ name: string; url: string } | null>(null);
   const [nbTitle, setNbTitle] = useState('');
   const [nbUrl, setNbUrl] = useState('');
+  const [browserAiState, setBrowserAiState] = useState<BrowserAiRuntimeState>(getBrowserAiState);
+
+  useEffect(() => subscribeBrowserAiState(setBrowserAiState), []);
+
+  const aiReady = isAIProviderConfigured(settings);
+  const activeAiLabel = getActiveAILabel(settings);
 
   if (!play) return null;
 
@@ -163,10 +175,11 @@ export function ResearchView() {
         content: res.answer,
         createdAt: new Date().toISOString(),
         usedSourcesCount: res.usedSourcesCount,
+        engineUsed: res.engineUsed,
       };
       updateNotebook({ messages: [...nextHistory, aiMsg] });
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Error consultant el Quadern Gemini');
+      showToast(err instanceof Error ? err.message : 'Error consultant el Quadern d’investigació');
       // Keep user message visible with inline error message
       updateNotebook({
         messages: [
@@ -199,7 +212,7 @@ export function ResearchView() {
     setSavingMsgId(msgId);
     try {
       const blob = await buildPlainNoteDocxBlob(play, `Quadern d’investigació — ${play.title}`, contentText);
-      const res = await saveToGoogleDocs(`Quadern Gemini — ${play.title}`, blob);
+      const res = await saveToGoogleDocs(`Quadern IA — ${play.title}`, blob);
       if (res) setLastGDoc(res);
     } finally {
       setSavingMsgId(null);
@@ -217,7 +230,7 @@ export function ResearchView() {
             <div>
               <h2 className="text-sm font-bold text-[var(--text-primary)]">{t.researchSourcesTitle}</h2>
               <p className="text-[11px] text-[var(--text-muted)]">
-                Marca les fonts actives per al Quadern Gemini ({totalActiveSources} seleccionades).
+                Marca les fonts actives per al Quadern IA ({totalActiveSources} seleccionades).
               </p>
             </div>
             <div className="flex items-center gap-1">
@@ -231,7 +244,7 @@ export function ResearchView() {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                title="Pujar PDF o imatge (Gemini els llegeix multimodalment)"
+                title="Pujar PDF o imatge (Gemini els llegeix multimodalment; la IA local n’extreu el text)"
                 className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-panel)] p-1.5 text-[var(--text-primary)] hover:border-[var(--accent)]"
               >
                 <Upload className="h-3.5 w-3.5 text-[var(--accent)]" />
@@ -401,7 +414,7 @@ export function ResearchView() {
                       </a>
                     ) : item.type === 'pdf' ? (
                       <div className="mt-1 text-[11px] text-emerald-400">
-                        PDF adjunt (llegible directament per Gemini)
+                        PDF adjunt (llegit directament per Gemini o via text amb IA local)
                       </div>
                     ) : (
                       <p className="mt-1 line-clamp-3 text-[11px] leading-relaxed text-[var(--text-secondary)]">
@@ -428,7 +441,7 @@ export function ResearchView() {
             <span>
               {isChromeExtensionContext()
                 ? 'Web Clipper actiu: clic dret a qualsevol web → «Taula de dramaturg».'
-                : 'Puja PDFs, imatges o cites: Gemini els llegeix junts com un quadern d’investigació.'}
+                : 'Puja PDFs, imatges o cites: la IA (Gemini o local) els consulta junts com un quadern d’investigació.'}
             </span>
           </div>
         </div>
@@ -569,13 +582,16 @@ export function ResearchView() {
         <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-sidebar)] px-6 py-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Sparkles className="h-4 w-4 text-[var(--accent)]" />
                 <h2 className="text-base font-bold text-[var(--text-primary)]">
                   {t.researchNotebookTitle}
                 </h2>
                 <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent)]">
                   {totalActiveSources} {totalActiveSources === 1 ? 'font activa' : 'fonts actives'}
+                </span>
+                <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
+                  {activeAiLabel}
                 </span>
               </div>
               <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
@@ -609,10 +625,24 @@ export function ResearchView() {
             ))}
           </div>
 
-          {!settings.geminiApiKey.trim() && (
+          {!aiReady && (
             <div className="mt-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
-              ⚠️ Per fer consultes al Quadern Gemini, afegeix la teva <strong>Clau API Gemini</strong> a{' '}
-              <strong>Configuració (⚙)</strong>.
+              {settings.aiProvider === 'local-api' ? (
+                <>
+                  ⚠️ Per fer consultes amb <strong>IA local</strong>, indica l’adreça i el model (Ollama / LM Studio) a{' '}
+                  <strong>Configuració (⚙)</strong>.
+                </>
+              ) : settings.aiProvider === 'browser-webgpu' ? (
+                <>
+                  ⚠️ Aquest navegador no té <strong>WebGPU</strong> actiu. Canvia a <strong>IA local (Ollama / LM Studio)</strong> o{' '}
+                  <strong>Gemini API</strong> a <strong>Configuració (⚙)</strong>.
+                </>
+              ) : (
+                <>
+                  ⚠️ Per fer consultes al Quadern IA, afegeix la teva <strong>Clau API Gemini</strong> o activa una{' '}
+                  <strong>IA local</strong> (Ollama / LM Studio o WebGPU) a <strong>Configuració (⚙)</strong>.
+                </>
+              )}
             </div>
           )}
 
@@ -658,7 +688,8 @@ export function ResearchView() {
                 {msg.role === 'assistant' && !msg.content.startsWith('⚠️') && (
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-2.5 text-[11px] text-[var(--text-muted)]">
                     <span>
-                      {msg.usedSourcesCount ? `Basat en ${msg.usedSourcesCount} fonts` : 'Quadern Gemini'} ·{' '}
+                      {msg.usedSourcesCount ? `Basat en ${msg.usedSourcesCount} fonts` : 'Quadern IA'}
+                      {msg.engineUsed ? ` · ${msg.engineUsed}` : ''} ·{' '}
                       {new Date(msg.createdAt).toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit' })}
                     </span>
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -668,7 +699,7 @@ export function ResearchView() {
                           addNote({
                             sceneId: defaultSceneId,
                             category: 'dramaturgia',
-                            title: 'Trobada del Quadern Gemini',
+                            title: 'Trobada del Quadern IA',
                             body: msg.content,
                           });
                           showToast('Resposta desada al quadern de notes!');
@@ -684,7 +715,7 @@ export function ResearchView() {
                             type: 'text',
                             title: `Síntesi del Quadern (${new Date().toLocaleDateString('ca-ES')})`,
                             content: msg.content,
-                            tags: ['quadern-gemini'],
+                            tags: ['quadern-ia'],
                           });
                           showToast('Resposta guardada com a nova font d’investigació!');
                         }}
@@ -713,9 +744,21 @@ export function ResearchView() {
           )}
 
           {asking && (
-            <div className="mx-auto flex max-w-3xl items-center gap-2 rounded-2xl border border-[var(--accent)]/40 bg-[var(--bg-panel)] px-4 py-3 text-xs text-[var(--text-secondary)]">
-              <Loader2 className="h-4 w-4 animate-spin text-[var(--accent)]" />
-              Analitzant les {totalActiveSources} fonts seleccionades amb Gemini...
+            <div className="mx-auto max-w-3xl space-y-2 rounded-2xl border border-[var(--accent)]/40 bg-[var(--bg-panel)] px-4 py-3 text-xs text-[var(--text-secondary)]">
+              <div className="flex items-center gap-2">
+                <Loader2 className="h-4 w-4 animate-spin text-[var(--accent)]" />
+                {settings.aiProvider === 'browser-webgpu' && browserAiState.status === 'loading'
+                  ? `${browserAiState.progressText || 'Carregant model WebGPU...'} (${Math.round(browserAiState.progress * 100)}%)`
+                  : `Analitzant les ${totalActiveSources} fonts seleccionades amb ${activeAiLabel}...`}
+              </div>
+              {settings.aiProvider === 'browser-webgpu' && browserAiState.status === 'loading' && (
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-app)]">
+                  <div
+                    className="h-full rounded-full bg-[var(--accent)] transition-all duration-200"
+                    style={{ width: `${Math.max(3, Math.round(browserAiState.progress * 100))}%` }}
+                  />
+                </div>
+              )}
             </div>
           )}
         </div>

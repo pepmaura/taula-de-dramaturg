@@ -1,4 +1,5 @@
-const CACHE_NAME = 'taula-de-dramaturg-v22';
+const CACHE_NAME = 'taula-de-dramaturg-v23';
+const CACHE_PREFIX = 'taula-de-dramaturg-';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -10,7 +11,11 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(
+        keys
+          .filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME)
+          .map((k) => caches.delete(k))
+      )
     )
   );
   self.clients.claim();

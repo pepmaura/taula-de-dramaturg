@@ -1,4 +1,9 @@
-import { FALLBACK_GEMINI_MODEL, normalizeGeminiModel } from '../data/db';
+import {
+  generateAI,
+  parseAIJsonResponse,
+  type UnifiedContentPart,
+  type UnifiedMessage,
+} from './aiProvider';
 import type { AppSettings, NotebookMessage, Play, PlayNotebookState, ResearchItem } from '../types/play';
 
 export function resolveNotebookState(play: Play): PlayNotebookState {
@@ -54,16 +59,6 @@ export const NOTEBOOK_STUDIO_PRESETS: NotebookStudioPreset[] = [
   },
 ];
 
-type GeminiPart =
-  | { text: string }
-  | { inline_data: { mime_type: string; data: string } };
-
-function parseDataUrl(dataUrl: string): { mime: string; base64: string } | null {
-  const match = dataUrl.match(/^data:([^;]+);base64,(.+)$/);
-  if (!match) return null;
-  return { mime: match[1], base64: match[2] };
-}
-
 function serializeManuscriptSource(play: Play): string {
   const lines: string[] = [`[MANUSCRIT DE L’OBRA: "${play.title}" (${play.currentPhaseLabel})]`];
   for (const act of play.acts) {
@@ -105,6 +100,10 @@ function serializeDossierSource(play: Play): string {
   return parts.filter(Boolean).join('\n');
 }
 
+/**
+ * Queries the active AI provider (Gemini API, Local Ollama/LM Studio, or Browser WebGPU)
+ * grounded in the selected play sources and research items.
+ */
 export async function askGeminiNotebook(options: {
   play: Play;
   selectedResearch: ResearchItem[];
@@ -113,44 +112,44 @@ export async function askGeminiNotebook(options: {
   history: NotebookMessage[];
   question: string;
   settings: AppSettings;
-}): Promise<{ answer: string; usedSourcesCount: number }> {
-  const apiKey = options.settings.geminiApiKey.trim();
-  if (!apiKey) {
-    throw new Error(
-      'Cal configurar la teva clau API de Gemini a Configuració (⚙) → Motor de traducció / Gemini per utilitzar el quadern d’investigació.'
-    );
-  }
-
-  const sourceParts: GeminiPart[] = [];
+}): Promise<{ answer: string; usedSourcesCount: number; engineUsed: string }> {
+  const sourceParts: UnifiedContentPart[] = [];
   let sourceIndex = 0;
 
   if (options.includeDossierAndChars) {
     sourceIndex += 1;
-    sourceParts.push({ text: `--- FONT ${sourceIndex}: FITXA I PERSONATGES ---\n${serializeDossierSource(options.play)}` });
+    sourceParts.push({
+      type: 'text',
+      text: `--- FONT ${sourceIndex}: FITXA I PERSONATGES ---\n${serializeDossierSource(options.play)}`,
+    });
   }
 
   if (options.includeManuscript) {
     sourceIndex += 1;
-    sourceParts.push({ text: `--- FONT ${sourceIndex}: MANUSCRIT ---\n${serializeManuscriptSource(options.play)}` });
+    sourceParts.push({
+      type: 'text',
+      text: `--- FONT ${sourceIndex}: MANUSCRIT ---\n${serializeManuscriptSource(options.play)}`,
+    });
   }
 
   for (const item of options.selectedResearch) {
     sourceIndex += 1;
     if ((item.type === 'image' || item.type === 'pdf') && item.content.startsWith('data:')) {
-      const parsed = parseDataUrl(item.content);
-      if (parsed) {
-        sourceParts.push({
-          text: `--- FONT ${sourceIndex}: "${item.title}" (${item.type.toUpperCase()}${
-            item.tags.length ? `, etiquetes: ${item.tags.join(', ')}` : ''
-          }) ---`,
-        });
-        sourceParts.push({
-          inline_data: { mime_type: parsed.mime, data: parsed.base64 },
-        });
-        continue;
-      }
+      sourceParts.push({
+        type: 'text',
+        text: `--- FONT ${sourceIndex}: "${item.title}" (${item.type.toUpperCase()}${
+          item.tags.length ? `, etiquetes: ${item.tags.join(', ')}` : ''
+        }) ---`,
+      });
+      sourceParts.push({
+        type: item.type,
+        dataUrl: item.content,
+        label: item.title,
+      });
+      continue;
     }
     sourceParts.push({
+      type: 'text',
       text: `--- FONT ${sourceIndex}: "${item.title}" (${item.type}${
         item.sourceUrl ? `, URL: ${item.sourceUrl}` : ''
       }) ---\n${item.content}`,
@@ -169,82 +168,53 @@ Regles estrictes:
 4. Si una dada NO apareix a les fonts seleccionades, digues-ho clarament en lloc d'inventar-te-la.
 5. Actua com un dramaturgista rigorós i respectuós amb la veu autoral: ajuda a contrastar, organitzar i aprofundir sense reescriure l'obra tret que t'ho demanin explícitament.`;
 
-  const contents: Array<{ role: 'user' | 'model'; parts: GeminiPart[] }> = [
+  const messages: UnifiedMessage[] = [
     {
       role: 'user',
       parts: [
-        { text: 'Aquí tens les fonts actives del quadern d’investigació d’aquesta obra:' },
+        { type: 'text', text: 'Aquí tens les fonts actives del quadern d’investigació d’aquesta obra:' },
         ...sourceParts,
       ],
     },
     {
-      role: 'model',
+      role: 'assistant',
       parts: [
         {
+          type: 'text',
           text: `He llegit les ${sourceIndex} fonts seleccionades de «${options.play.title}». Què vols consultar o analitzar?`,
         },
       ],
     },
   ];
 
-  // Include recent conversation turns (last 8 messages) for multi-turn dialogue
-  const recent = options.history.slice(-8);
+  // Include recent conversation turns (fewer turns for small-context browser WebGPU models)
+  const historyLimit = options.settings.aiProvider === 'browser-webgpu' ? 4 : 8;
+  const recent = options.history.slice(-historyLimit);
   for (const msg of recent) {
-    contents.push({
-      role: msg.role === 'user' ? 'user' : 'model',
-      parts: [{ text: msg.content }],
+    if (msg.content.startsWith('⚠️')) continue;
+    messages.push({
+      role: msg.role === 'user' ? 'user' : 'assistant',
+      parts: [{ type: 'text', text: msg.content }],
     });
   }
 
-  contents.push({
+  messages.push({
     role: 'user',
-    parts: [{ text: options.question }],
+    parts: [{ type: 'text', text: options.question }],
   });
 
-  const primaryModel = normalizeGeminiModel(options.settings.geminiModel);
-  const requestBody = JSON.stringify({
-    system_instruction: { parts: [{ text: systemInstruction }] },
-    contents,
-    generationConfig: { temperature: 0.35 },
+  const result = await generateAI({
+    settings: options.settings,
+    systemInstruction,
+    messages,
+    temperature: 0.35,
   });
 
-  const callModel = (modelId: string) =>
-    fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-        modelId
-      )}:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: requestBody,
-      }
-    );
-
-  let res = await callModel(primaryModel);
-  if (res.status === 404 && primaryModel !== FALLBACK_GEMINI_MODEL) {
-    res = await callModel(FALLBACK_GEMINI_MODEL);
-  }
-
-  if (!res.ok) {
-    const errText = await res.text();
-    let detail = errText.slice(0, 260);
-    try {
-      const parsed = JSON.parse(errText);
-      if (parsed?.error?.message) detail = parsed.error.message;
-    } catch {
-      // keep raw snippet
-    }
-    throw new Error(`Error Gemini API (${res.status}): ${detail}`);
-  }
-
-  const json = await res.json();
-  const answer: string =
-    json?.candidates?.[0]?.content?.parts
-      ?.map((p: { text?: string }) => p.text || '')
-      .join('\n')
-      .trim() || 'No s’ha rebut cap resposta del model.';
-
-  return { answer, usedSourcesCount: sourceIndex };
+  return {
+    answer: result.text || 'No s’ha rebut cap resposta del model.',
+    usedSourcesCount: sourceIndex,
+    engineUsed: result.engineUsed,
+  };
 }
 
 export interface GeneratedDossierDraft {
@@ -258,19 +228,13 @@ export interface GeneratedDossierDraft {
 }
 
 /**
- * Generates an editable draft for the play dossier using Gemini API (BYOK) based on the manuscript and characters.
+ * Generates an editable draft for the play dossier using the active AI provider
+ * (Gemini API, Local Ollama/LM Studio, or Browser WebGPU) based on the manuscript and characters.
  */
 export async function generateDossierDraftWithGemini(
   play: Play,
   settings: AppSettings
-): Promise<GeneratedDossierDraft> {
-  const apiKey = settings.geminiApiKey.trim();
-  if (!apiKey) {
-    throw new Error(
-      'Cal configurar la teva clau API de Gemini a Configuració (⚙) per poder generar un esborrany de la fitxa amb IA.'
-    );
-  }
-
+): Promise<GeneratedDossierDraft & { _engineUsed?: string }> {
   const manuscript = serializeManuscriptSource(play);
   const existing = serializeDossierSource(play);
   if (manuscript.length < 60) {
@@ -291,61 +255,25 @@ Respon EXCLUSIVAMENT amb un objecte JSON vàlid amb aquestes claus exactes:
   "stagingProposal": "Proposta inicial de posada en escena, il·luminació i espai sonor."
 }`;
 
-  const primaryModel = normalizeGeminiModel(settings.geminiModel);
-  const requestBody = JSON.stringify({
-    system_instruction: { parts: [{ text: systemInstruction }] },
-    contents: [
+  const result = await generateAI({
+    settings,
+    systemInstruction,
+    messages: [
       {
         role: 'user',
-        parts: [{ text: `${existing}\n\n${manuscript.slice(0, 120000)}` }],
+        parts: [{ type: 'text', text: `${existing}\n\n${manuscript.slice(0, 120000)}` }],
       },
     ],
-    generationConfig: {
-      temperature: 0.4,
-      responseMimeType: 'application/json',
-    },
+    temperature: 0.4,
+    jsonMode: true,
   });
 
-  const callModel = (modelId: string) =>
-    fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-        modelId
-      )}:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: requestBody,
-      }
-    );
-
-  let res = await callModel(primaryModel);
-  if (res.status === 404 && primaryModel !== FALLBACK_GEMINI_MODEL) {
-    res = await callModel(FALLBACK_GEMINI_MODEL);
-  }
-
-  if (!res.ok) {
-    const errText = await res.text();
-    let detail = errText.slice(0, 260);
-    try {
-      const parsed = JSON.parse(errText);
-      if (parsed?.error?.message) detail = parsed.error.message;
-    } catch {
-      // keep raw snippet
-    }
-    throw new Error(`Error Gemini API (${res.status}): ${detail}`);
-  }
-
-  const json = await res.json();
-  const rawText: string =
-    json?.candidates?.[0]?.content?.parts
-      ?.map((p: { text?: string }) => p.text || '')
-      .join('\n')
-      .trim() || '';
-
-  const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
   try {
-    return JSON.parse(cleaned) as GeneratedDossierDraft;
+    const parsed = parseAIJsonResponse<GeneratedDossierDraft>(result.text);
+    return { ...parsed, _engineUsed: result.engineUsed };
   } catch {
-    throw new Error('La resposta de Gemini no ha retornat un JSON vàlid. Torna-ho a provar.');
+    throw new Error(
+      `La resposta de ${result.engineUsed} no ha retornat un JSON vàlid. Torna-ho a provar o prova un model més capaç.`
+    );
   }
 }

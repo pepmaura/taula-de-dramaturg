@@ -90,14 +90,26 @@
         </li>
       </ul>
 
-      <h2>3. Clau API de Gemini (opcional — model BYOK)</h2>
+      <h2>3. Intel·ligència artificial opcional (Gemini API o IA 100&nbsp;% local)</h2>
       <p>
-        Les funcions d’intel·ligència artificial (Quadern d’Investigació, traducció teatral amb Gemini i veus
-        neuronals Gemini TTS) són totalment opcionals i funcionen amb la <strong>teva pròpia clau API de Google
-        AI Studio</strong>. La clau es desa únicament al teu navegador local i s’envia directament als servidors
-        oficials de Google (<code>generativelanguage.googleapis.com</code>) només quan actives explícitament una
-        consulta, traducció o síntesi de veu.
+        Les funcions d’intel·ligència artificial (Quadern d’Investigació, traducció teatral i esborrany de la fitxa)
+        són totalment opcionals i ofereixen tres modes:
       </p>
+      <ul>
+        <li>
+          <strong>Gemini API (model BYOK):</strong> funciona amb la teva pròpia clau API de Google AI Studio, desada
+          únicament al teu navegador i enviada directament a <code>generativelanguage.googleapis.com</code> només quan
+          actives una consulta, traducció o síntesi de veu.
+        </li>
+        <li>
+          <strong>IA local (Ollama / LM Studio / llama.cpp):</strong> les peticions s’envien exclusivament al servidor
+          local del teu ordinador (p.&nbsp;ex. <code>localhost:11434</code>); el text no surt mai del teu equip.
+        </li>
+        <li>
+          <strong>IA dins el navegador (WebGPU):</strong> el model triat es descarrega una sola vegada a la memòria cau
+          del navegador i s’executa localment a la teva GPU 100&nbsp;% fora de línia.
+        </li>
+      </ul>
 
       <h2>4. Traducció pública alternativa (MyMemory)</h2>
       <p>
