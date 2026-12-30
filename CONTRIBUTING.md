@@ -32,7 +32,7 @@ Si es tracta d’un error, ajuda molt incloure:
 
 ## Convencions del projecte
 
-- **Privacitat i cost zero per a la comunitat:** no s’han d’incloure claus d’API ni secrets al codi. Les integracions amb Google Drive i Gemini API funcionen sempre sota model opcional/BYOK (cada usuari fa servir la seva).
+- **Privacitat i cost zero per a la comunitat:** no s’han d’incloure claus d’API ni secrets al codi. Les integracions amb Google Drive i IA (Gemini API BYOK o IA local amb Ollama/LM Studio i WebGPU) funcionen sempre de manera 100 % opcional.
 - **Multiidioma (`CA` / `ES` / `EN`):** qualsevol text nou visible a la interfície ha d’afegir-se a `src/i18n/translations.ts` en les tres llengües.
 - **Normativa catalana:** als títols i menús en català no s’aplica la majúscula inicial a cada paraula (només a la primera paraula, noms propis i sigles).
 - **Adaptació mòbil:** els canvis de disseny s’han de veure correctament tant en escriptori com en pantalles mòbils.

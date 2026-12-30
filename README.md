@@ -3,7 +3,7 @@
 [![Llicència MIT](https://img.shields.io/badge/llic%C3%A8ncia-MIT-blue.svg)](LICENSE)
 [![GitHub Pages](https://img.shields.io/badge/web%20app-disponible-2ea44f.svg)](https://pepmaura.github.io/taula-de-dramaturg/)
 
-Estudi d’escriptura teatral de **programari lliure** (llicència [MIT](LICENSE)) per a navegador web (**PWA instal·lable**, adaptada a escriptori i mòbil) i **Extensió de Chrome Manifest V3**. Funciona **100 % en local (`IndexedDB`)** i ofereix integracions **opcionals** amb **Google Drive** i **Gemini API** (model *BYOK*: cada usuari fa servir la seva pròpia clau).
+Estudi d’escriptura teatral de **programari lliure** (llicència [MIT](LICENSE)) per a navegador web (**PWA instal·lable**, adaptada a escriptori i mòbil) i **Extensió de Chrome Manifest V3**. Funciona **100 % en local (`IndexedDB`)** i ofereix integracions **opcionals** amb **Google Drive** i **intel·ligència artificial** —tant amb **Gemini API** (*BYOK*) com amb **IA 100 % local** (**Ollama / LM Studio / llama.cpp** o models descarregats directament dins el navegador amb **WebGPU**).
 
 - **Aplicació web en directe:** https://pepmaura.github.io/taula-de-dramaturg/
 - **Pàgina de presentació i vídeo tutorial:** https://pepmaura.github.io/taula-de-dramaturg/presentacio.html
@@ -29,10 +29,47 @@ Estudi d’escriptura teatral de **programari lliure** (llicència [MIT](LICENSE
 
 ---
 
+## Intel·ligència artificial opcional (Gemini API o IA 100 % local)
+
+Totes les funcions d’IA (**Quadern d’investigació**, **esborrany automàtic de la fitxa** i **traducció teatral literària**) són **100 % opcionals** i es configuren des de **Configuració (⚙)** escollint entre tres motors:
+
+| Motor | On s’executa | Instal·lació externa | Ideal per a |
+| :--- | :--- | :--- | :--- |
+| **IA local (Ollama / LM Studio / llama.cpp)** | Al teu ordinador (`localhost`) | Sí (Ollama o LM Studio) | Màxima privacitat + alta qualitat en català (`gemma3:12b`, `qwen2.5:14b`, `salamandra`) |
+| **IA al navegador (WebGPU)** | Dins el navegador (100 % offline) | Cap | Provar IA local sense instal·lar res; descarrega el model un sol cop a la memòria cau |
+| **Gemini API (núvol · BYOK)** | API de Google amb la teva clau | Cap | Obres molt llargues (1M de context) i lectura multimodal nativa de PDFs i imatges |
+
+### 1. Com connectar Ollama, LM Studio o llama.cpp en local
+
+1. Obre **Configuració (⚙) → IA local (Ollama / LM Studio)** i tria un preset (`Ollama · localhost:11434`, `LM Studio · localhost:1234` o `llama.cpp · localhost:8080`).
+2. Si fas servir l’aplicació web des de GitHub Pages (`https://...`), habilita **CORS** al servidor local perquè el navegador hi pugui connectar:
+   - **Ollama (macOS / Linux):**
+     ```bash
+     OLLAMA_ORIGINS="*" ollama serve
+     ```
+   - **Ollama (Windows PowerShell):**
+     ```powershell
+     $env:OLLAMA_ORIGINS="*"; ollama serve
+     ```
+   - **LM Studio:** a la pestanya *Local Server*, activa l’opció **Enable CORS** i inicia el servidor.
+3. Prem **Detectar models** dins de *Configuració (⚙)* per seleccionar automàticament qualsevol model que tinguis descarregat.
+   - *Models recomanats per a dramatúrgia en català/castellà:* `gemma3:12b` (o `gemma3:4b` en equips modestos), `qwen2.5:14b` o `salamandra`.
+
+### 2. Com fer servir la IA descarregada dins el navegador (WebGPU)
+
+1. Obre **Configuració (⚙) → IA al navegador (WebGPU)** des d’un navegador d’escriptori amb suport WebGPU (Chrome, Edge o similar).
+2. Tria un model del desplegable (per defecte **Qwen 2.5 1.5B Instruct**, ~1 GB; també tens opcions des de 0,7 GB fins a 2,5 GB com *Qwen 2.5 3B*, *Qwen 3* o *Gemma 2 2B*).
+3. Prem **Descarregar i carregar model**. Els pesos es guarden a la memòria cau del navegador (no s’esborren en actualitzar l’app) i després funciona **100 % fora de línia**. Quan acabis, pots prémer **Alliberar GPU** o **Esborrar de la cau** en qualsevol moment.
+
+> **Nota sobre PDFs amb IA local:** Gemini llegeix PDFs binaris directament; quan fas servir **Ollama / LM Studio** o **WebGPU**, l’aplicació extreu automàticament el text dels PDFs al mateix navegador (els PDFs escanejats com a imatge sense text seleccionable no es poden llegir amb models només de text).
+
+---
+
 ## Privacitat i model sense servidor propi
 
 - Totes les obres es desen localment al navegador (`IndexedDB`).
 - **Google Drive** i **Gemini API** són **100 % opcionals**: cadascú connecta el seu compte o la seva pròpia clau API, que mai no s’envia a cap servidor del projecte.
+- Amb **IA local (Ollama / LM Studio)** o **WebGPU al navegador**, ni tan sols les consultes d’IA surten del teu equip.
 - Vegeu [public/privacitat.html](public/privacitat.html).
 
 ---
